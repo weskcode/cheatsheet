@@ -12,8 +12,11 @@ reference notes, and Trash recovery. The Mac set shows menu bar quick capture,
 varied notes and colors, search, and Trash recovery. Captions and capture sources are
 listed in `captions.tsv`.
 
-The iPad files in this directory are from an earlier set. They are outside
-this iPhone and Mac update.
+The three iPad files (`ipad-01.png` through `ipad-03.png`) are 2064 × 2752
+pixels for the 13-inch slot. They were recaptured on 2026-12-07 from the iPad
+Air 13-inch simulator in light mode. They keep the earlier eyebrow-and-headline
+layout from `compose()` and use `M2-note-open`, `M5-search` and `M4-font-menu`.
+iPhone 02-10 were recaptured the same day in light mode; `iphone-01.png` is unchanged.
 
 ## Capture and render
 
