@@ -14,7 +14,7 @@ consistency checks remain open in the release kit.
 | [`app-store-localization-es.md`](app-store-localization-es.md) | The same fields in Spanish (Mexico) |
 | [`testflight-1.2-what-to-test.md`](testflight-1.2-what-to-test.md) | The TestFlight "What to Test" tester message (full + short versions) |
 | [`press-kit-1.2.md`](press-kit-1.2.md) | Fact sheet, journalist pitch email, Product Hunt copy, Apple editorial nomination text, social launch posts |
-| [`../AppStoreScreenshots/final/`](../AppStoreScreenshots/final/README.md) | 20 store screenshots: 10 iPhone (1320×2868) and 10 Mac (2880×1800). The iPad images are from an earlier set |
+| [`../AppStoreScreenshots/final/`](../AppStoreScreenshots/final/README.md) | 15 store screenshots: 6 iPhone (1320×2868), 3 iPad (2064×2752) and 6 Mac (2880×1800) |
 
 ## Historical test pass: 1.2 / build 14
 

@@ -126,13 +126,23 @@ Mac 1.2.1 (97/100 characters):
 cheat,sheet,snippets,git,terminal,shell,code,developer,shortcuts,reference,sticky,menubar,desktop
 ```
 
-## 8. What's New in This Version (314/4,000 characters)
+## 8. What's New in This Version
 
-Both live 1.2 versions currently have an empty What's New field. The first
-iOS release has no editable What's New field; leave it blank as documented in
-[`physical-device-qa.md`](physical-device-qa.md). Keep the text below as a draft
-for a release where the field is available. It must match the eventual uploaded
-candidate. Do not change the waiting Mac version's metadata.
+The first iOS release has no editable What's New field; leave it blank as
+documented in [`physical-device-qa.md`](physical-device-qa.md).
+
+Mac 1.2.1 (304/4,000 characters). Mac 1.2 (build 39) is live, so
+this lists only what changed since that build:
+
+```
+What's new in 1.2.1:
+- Color, font, and text size are now together in Style, above the editor.
+- The widget no longer repeats a note's title when the note starts with it as a heading.
+- After you restore a note and leave Trash, that note stays selected.
+- The app no longer includes an analytics library.
+```
+
+The 1.2 draft below is kept for reference only:
 
 ```
 What's new in 1.2:
@@ -180,10 +190,10 @@ A later Mac build drops it.
 ## 11. Screenshots
 
 Available in [`AppStoreScreenshots/final/`](../AppStoreScreenshots/final/README.md):
-10 iPhone (1320×2868), 3 earlier iPad (2064×2752), and 10 Mac
-(2880×1800) images are available locally. App Store Connect currently has
-10 iPhone, 3 iPad, and 3 Mac screenshots. The uploaded Mac set differs
-from the current local Mac set. Uploading replacements is a separate action.
+6 iPhone (1320×2868), 3 iPad (2064×2752), and 6 Mac (2880×1800) images,
+all recaptured on 2026-12-07 except `iphone-01.png`. App Store Connect still has
+the earlier 10 iPhone, 3 iPad, and 3 Mac screenshots. iPhone and iPad uploads
+go with the iOS 1.2 resubmission; Mac uploads need the new Mac 1.2.1 version.
 
 ## 12. Review notes draft (2,963/4,000 characters)
 
@@ -264,8 +274,8 @@ metadata publication, or submission.
   `0a55950`; final-candidate runtime and archive privacy
   aggregation checks remain pending as described in section 10.
 - **Mac App Store screenshots**: the uploaded set contains three images.
-  Ten 2880×1800 images exist locally, from `mac-01.png` through `mac-10.png`.
-  The uploaded set was inspected separately and has not been replaced.
+  Six 2880×1800 images exist locally, `mac-01.png` through `mac-06.png`.
+  They replace the uploaded set when Mac 1.2.1 is prepared.
 - **Compatibility and declarations**: the restored web session confirmed
   iOS-on-Mac and iOS-on-Vision-Pro are enabled; neither setting was changed.
   This readback does not prove runtime compatibility. The returned medical-device

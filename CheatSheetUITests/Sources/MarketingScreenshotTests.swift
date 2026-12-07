@@ -61,7 +61,7 @@ final class MarketingScreenshotTests: XCTestCase {
 
         // Show a different, task-focused note.
         let back = app.stackBackButton
-        if back.waitForExistence(timeout: 3), back.isHittable { back.tap() }
+        if !isPad { back.tap() }
         app.staticTexts["Ship Checklist"].firstMatch.tap()
         XCTAssertTrue(app.textFields["note-title-field"].waitForExistence(timeout: 15))
         shoot(app, "M3-checklist")

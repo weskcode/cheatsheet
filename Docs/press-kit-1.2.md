@@ -21,7 +21,7 @@ below describes version 1.2, built from `4bef828`.
 | Support | https://github.com/weskcode/cheatsheet/issues |
 | Email | weskcode@duck.com |
 | Icon | `Docs/Images/cheatsheet-app-icon.png` (1024 × 1024, exported from `CheatSheetApp/Resources/AppIcon.icon`) |
-| Screenshots | `AppStoreScreenshots/final/` (10 iPhone, 3 earlier iPad, and 10 Mac images) and `Docs/Images/` (5 marketing photos) |
+| Screenshots | `AppStoreScreenshots/final/` (6 iPhone, 3 iPad, and 6 Mac images) and `Docs/Images/` (5 marketing photos) |
 
 ## Boilerplate (for a press kit "About" section or article footer)
 

@@ -104,6 +104,14 @@ struct DisplayLineTests {
         #expect(plainFirstLine.displayLinesBelowTitle.map(\.text) == ["Git Rescue", "git stash -u"])
     }
 
+    @Test func linesBelowTitleHandleUntitledAndTitleOnlyNotes() {
+        let untitled = CheatSheetNote(title: "  ", body: "# Untitled Note\n- Item")
+        let titleOnly = CheatSheetNote(title: "Release", body: "# Release")
+
+        #expect(untitled.displayLinesBelowTitle.map(\.text) == ["Item"])
+        #expect(titleOnly.displayLinesBelowTitle.isEmpty)
+    }
+
     @Test func previewLineFallsBackForEmptyNotes() {
         #expect("\n  \n".notePreviewLine == "Empty note")
     }
