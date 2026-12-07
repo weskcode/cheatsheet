@@ -42,59 +42,89 @@ manifests declare no collected data; see section 10.
 Liquid Glass Notes: CheatSheet
 ```
 
-This is the observed ASC name. The installed display name is CheatSheet.
-Changing the store name requires an owner decision.
+The name is shared by the iOS and Mac listings. Wes chose to keep it on
+2026-12-07 after the risk of using Apple's "Liquid Glass" term was raised.
+The installed display name is CheatSheet.
 
-## 4. Subtitle (25/30 characters)
-
-```
-Notes & Commands, At Hand
-```
-
-Mirrors the Spanish subtitle's "a mano" (at hand) framing and adds two
-keywords not present in the App Name.
-
-## 5. Promotional Text (147/170 characters)
-
-Editable any time without a new build or review. Update seasonally if useful.
+## 4. Subtitle (27/30 characters)
 
 ```
-Short notes, commands, and checklists always at hand, with widgets for macOS, iOS, and iPadOS. No account, no ads, no internet connection required.
+Pin commands and checklists
 ```
 
-## 6. Description (1,337/4,000 characters)
+Shared by both platforms. It adds "pin", "commands" and "checklists", which
+the name lacks, so keywords need not repeat them.
 
-This draft corrects the live description's widget wording and note-transmission
-claim. It has not been saved to App Store Connect.
+## 5. Promotional Text
 
-```
-CheatSheet is an open-source app for macOS, iOS, and iPadOS that keeps the short notes, checklists, and commands you use every day close at hand.
+Editable any time without a new build or review.
 
-With CheatSheet you can:
-- Write short, plain-text notes: no special syntax to learn.
-- Search titles and note content instantly.
-- See headings, bullets, and checklist items (open or done) rendered automatically in previews and widgets.
-- Choose from ten note colors and four font styles to organize by project at a glance.
-- Pin one note to a small, medium, or large Home Screen widget on iPhone and iPad, or a desktop/Notification Center widget on Mac.
-- Move notes to Trash, restore them, delete them immediately, or let them expire automatically after 30 days.
-- Capture a note or jump to a recent one straight from the macOS menu bar.
-- Use adaptive layouts built for each device: compact on iPhone, split-view on iPad and Mac.
-
-CheatSheet stores everything only on your device using SwiftData and a shared app group between the app and its widget. There's no account and no internet connection required to use the app. CheatSheet does not transmit your notes to an app-operated server.
-
-Fully localized in English and Spanish, including onboarding, starter notes, and accessibility labels.
-
-Lightweight, native, and built so jotting something down or looking something up is instant.
-```
-
-## 7. Keywords (66/100 characters)
+iOS (159/170 characters):
 
 ```
-checklist,reminder,git,widget,productivity,code,snippets,todo,ipad
+Pin the note you keep looking up to your Home Screen: git commands, a release checklist, keyboard shortcuts. Notes stay on your device, and there's no account.
 ```
 
-This is the staged iOS keyword list. Mac has a separate 94-character list;
-preserve the platform-specific metadata.
+Mac (127/170 characters). This can change on the live Mac 1.2 version now:
+
+```
+Pin the note you keep looking up to your desktop, or open it from the menu bar. Notes stay on your Mac, and there's no account.
+```
+
+## 6. Description
+
+Written with the humanizer rules. Every claim is checked against the code.
+Earlier drafts claimed an iOS menu bar widget and that nothing ever leaves the
+device; both were removed.
+
+iOS (943/4,000 characters):
+
+```
+CheatSheet is for the short notes you look up over and over: git commands, a release checklist, keyboard shortcuts, the flags you always forget.
+
+Pin one note and it appears in a Home Screen widget, in small, medium, or large. When you edit the note, the widget updates to match.
+
+Notes are plain text. Start a line with # for a heading, - for a bullet, or - [ ] for a checklist item, and previews and the widget show it formatted. Mark an item done with - [x].
+
+Each note gets one of ten colors, one of four fonts (Mono, System, Rounded, or Serif), and one of three text sizes. Search checks titles and note text as you type. On iPad, the note list and the editor sit side by side.
+
+Deleted notes stay in Trash for 30 days, so you can bring back one you removed by mistake.
+
+There's no account. Notes are stored on your device and the app works offline. CheatSheet is open source under the MIT license and is available in English and Spanish.
+```
+
+Mac 1.2.1 (942/4,000 characters):
+
+```
+CheatSheet is for the short notes you look up over and over: git commands, a release checklist, Xcode shortcuts, the flags you always forget.
+
+Pin one note to a widget on your desktop or in Notification Center, in small, medium, or large. The menu bar icon opens your pinned note, your five most recent notes, and a field for a new note.
+
+Notes are plain text. Start a line with # for a heading, - for a bullet, or - [ ] for a checklist item, and previews and the widget show it formatted. Mark an item done with - [x].
+
+Each note gets one of ten colors, one of four fonts (Mono, System, Rounded, or Serif), and one of three text sizes. Search checks titles and note text as you type.
+
+Deleted notes stay in Trash for 30 days, so you can bring back one you removed by mistake.
+
+There's no account. Notes are stored on your Mac and the app works offline. CheatSheet is open source under the MIT license and is available in English and Spanish.
+```
+
+## 7. Keywords
+
+Keywords skip words already in the name or subtitle. "cheat" and "sheet" are
+separate because the name has them only as one word.
+
+iOS (98/100 characters):
+
+```
+cheat,sheet,snippets,git,terminal,shell,code,developer,shortcuts,reference,todo,sticky,home,screen
+```
+
+Mac 1.2.1 (97/100 characters):
+
+```
+cheat,sheet,snippets,git,terminal,shell,code,developer,shortcuts,reference,sticky,menubar,desktop
+```
 
 ## 8. What's New in This Version (314/4,000 characters)
 
@@ -155,7 +185,7 @@ Available in [`AppStoreScreenshots/final/`](../AppStoreScreenshots/final/README.
 10 iPhone, 3 iPad, and 3 Mac screenshots. The uploaded Mac set differs
 from the current local Mac set. Uploading replacements is a separate action.
 
-## 12. Review notes draft (2,941/4,000 characters)
+## 12. Review notes draft (2,963/4,000 characters)
 
 This answers Apple's six requests. Replace the three recording placeholders
 with the verified device, OS version, and TestFlight build before staging it.
@@ -171,7 +201,7 @@ Device: [INSERT DEVICE MODEL], iOS [INSERT VERSION], CheatSheet 1.2 ([INSERT BUI
 The app has no accounts, user-generated content shared with others, or paid content, so those flows are not shown.
 
 2. Purpose and audience
-CheatSheet is a personal notes and checklist app for the general public, including developers who keep coding notes and command reminders. It solves a simple problem: short reference information you need often is hard to find quickly. CheatSheet keeps it one tap away and can show one selected note in a Home Screen widget. It is not restricted to a business or organization.
+CheatSheet is a personal notes and checklist app for the general public, including developers who keep coding notes and command reminders. Short reference text that people look up often, such as commands or checklists, gets lost in long notes apps and browser tabs. CheatSheet keeps it one tap away and can show one note in a Home Screen widget. It is not restricted to a business or organization.
 
 3. Setup and main features
 No account, login credentials, sample files, or external hardware are required. Complete onboarding if shown. Open a starter note or tap New Note, then enter a title and text.

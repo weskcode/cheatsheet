@@ -1,7 +1,7 @@
 # CheatSheet App Store screenshots
 
-The current set contains ten iPhone screenshots (`iphone-01.png` through
-`iphone-10.png`) and ten Mac screenshots (`mac-01.png` through `mac-10.png`).
+The current set contains six iPhone screenshots (`iphone-01.png` through
+`iphone-06.png`) and ten Mac screenshots (`mac-01.png` through `mac-10.png`).
 Upload them in filename order. The iPhone files are 1320 × 2868 pixels for the
 6.9-inch display slot. The Mac files are 2880 × 1800 pixels. All are RGB PNGs
 without transparency.
