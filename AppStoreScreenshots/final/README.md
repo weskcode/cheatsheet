@@ -1,22 +1,18 @@
 # CheatSheet App Store screenshots
 
 The current set contains six iPhone screenshots (`iphone-01.png` through
-`iphone-06.png`) and ten Mac screenshots (`mac-01.png` through `mac-10.png`).
-Upload them in filename order. The iPhone files are 1320 × 2868 pixels for the
-6.9-inch display slot. The Mac files are 2880 × 1800 pixels. All are RGB PNGs
-without transparency.
+`iphone-06.png`), three iPad screenshots (`ipad-01.png` through `ipad-03.png`)
+and six Mac screenshots (`mac-01.png` through `mac-06.png`). Upload them in
+filename order. iPhone files are 1320 × 2868 pixels for the 6.9-inch slot, iPad
+files are 2064 × 2752 for the 13-inch slot, and Mac files are 2880 × 1800. All
+are RGB PNGs without transparency. Captions and sources are in `captions.tsv`.
 
-The first iPhone image shows the Home Screen widget. The next images show the
-note library, editor, checklist, font and text-size controls, search, colors,
-reference notes, and Trash recovery. The Mac set shows menu bar quick capture,
-varied notes and colors, search, and Trash recovery. Captions and capture sources are
-listed in `captions.tsv`.
-
-The three iPad files (`ipad-01.png` through `ipad-03.png`) are 2064 × 2752
-pixels for the 13-inch slot. They were recaptured on 2026-12-07 from the iPad
-Air 13-inch simulator in light mode. They keep the earlier eyebrow-and-headline
-layout from `compose()` and use `M2-note-open`, `M5-search` and `M4-font-menu`.
-iPhone 02-10 were recaptured the same day in light mode; `iphone-01.png` is unchanged.
+Each image shows one feature. iPhone: Home Screen widget, note list, checklist,
+Style, search and Trash. Mac: desktop widget, menu bar panel, checklist, Style,
+search and Trash. The iPad images keep the earlier eyebrow-and-headline layout
+from `compose()` and use `M2-note-open`, `M5-search` and `M4-font-menu`. All
+captures were taken on 2026-12-07 in light mode; `iphone-01.png` is older and
+unchanged.
 
 ## Capture and render
 
@@ -40,11 +36,15 @@ xcrun xcresulttool export attachments \
 The widget source is cropped from the existing
 `Docs/Images/cheatsheet-iphone-widget.png` marketing capture.
 
-The Mac sources were captured from the app window and menu bar panel in the
-Debug build with the same seeded notes and `-showWidgetHints NO`. The panel
-and app window were aligned at their actual screen positions for `mac-02`.
-The raw capture directory is
-ignored by Git. Once the sources are present, render the final assets with:
+The Mac window sources were captured from the Debug build at about 1100 × 720
+points with `-cheatsheet-ui-testing -cheatsheet-skip-onboarding
+-cheatsheet-seed-screenshot-demo -showWidgetHints NO`. The desktop widget and
+menu bar panel were captured live on a Mac with a temporary demo note, which
+was deleted afterwards. Copy the sources to `AppStoreScreenshots/raw/mac/`. The
+raw capture directory is ignored by Git. Render the Mac set with
+`python3 AppStoreScreenshots/templates/render_mac.py`.
+
+Once the sources are present, render the final assets with:
 
 ```sh
 python3 AppStoreScreenshots/templates/render_final.py
