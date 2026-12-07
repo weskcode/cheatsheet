@@ -1,10 +1,10 @@
 # CheatSheet 1.2: App Store Release Kit
 
-Draft metadata for version **1.2**. ASC currently references macOS build **39**
-and iOS build **42**, which predate the focused-editor changes. No final
-replacement build has been approved or uploaded. Check this copy against the
-final candidate before staging it. Physical-device QA and the recording remain
-pending. Character counts below are measured from these draft text blocks.
+Draft metadata for version **1.2**. iOS 1.2 was rejected under Guideline 2.1
+(Information Needed) with build 42. The replacement candidate removes the
+TelemetryDeck SDK and builds from `main` in Xcode Cloud. The physical-device
+recording remains pending. Character counts below are measured from these
+draft text blocks.
 
 Spanish listing copy is drafted in
 [`Docs/app-store-localization-es.md`](app-store-localization-es.md).
@@ -33,9 +33,8 @@ content-frequency answers **NONE** and the listed feature booleans false.
 Preserve the existing answers unless a product change requires reassessment.
 A 4+ rating is separate from the Made for Kids designation.
 
-The current source disables TelemetryDeck initialization and signals.
-CheatSheet's own privacy manifest declares no collected data. The retained
-SDK has its own potential-data declarations; see section 10.
+The iOS candidate contains no third-party SDK. CheatSheet's own privacy
+manifests declare no collected data; see section 10.
 
 ## 3. App Name (30/30 characters)
 
@@ -43,67 +42,107 @@ SDK has its own potential-data declarations; see section 10.
 Liquid Glass Notes: CheatSheet
 ```
 
-This is the observed ASC name. The installed display name is CheatSheet.
-Changing the store name requires an owner decision.
+The name is shared by the iOS and Mac listings. Wes chose to keep it on
+2026-12-07 after the risk of using Apple's "Liquid Glass" term was raised.
+The installed display name is CheatSheet.
 
-## 4. Subtitle (25/30 characters)
-
-```
-Notes & Commands, At Hand
-```
-
-Mirrors the Spanish subtitle's "a mano" (at hand) framing and adds two
-keywords not present in the App Name.
-
-## 5. Promotional Text (147/170 characters)
-
-Editable any time without a new build or review. Update seasonally if useful.
+## 4. Subtitle (27/30 characters)
 
 ```
-Short notes, commands, and checklists always at hand, with widgets for macOS, iOS, and iPadOS. No account, no ads, no internet connection required.
+Pin commands and checklists
 ```
 
-## 6. Description (1,337/4,000 characters)
+Shared by both platforms. It adds "pin", "commands" and "checklists", which
+the name lacks, so keywords need not repeat them.
 
-This draft corrects the live description's widget wording and note-transmission
-claim. It has not been saved to App Store Connect.
+## 5. Promotional Text
 
-```
-CheatSheet is an open-source app for macOS, iOS, and iPadOS that keeps the short notes, checklists, and commands you use every day close at hand.
+Editable any time without a new build or review.
 
-With CheatSheet you can:
-- Write short, plain-text notes: no special syntax to learn.
-- Search titles and note content instantly.
-- See headings, bullets, and checklist items (open or done) rendered automatically in previews and widgets.
-- Choose from ten note colors and four font styles to organize by project at a glance.
-- Pin one note to a small, medium, or large Home Screen widget on iPhone and iPad, or a desktop/Notification Center widget on Mac.
-- Move notes to Trash, restore them, delete them immediately, or let them expire automatically after 30 days.
-- Capture a note or jump to a recent one straight from the macOS menu bar.
-- Use adaptive layouts built for each device: compact on iPhone, split-view on iPad and Mac.
-
-CheatSheet stores everything only on your device using SwiftData and a shared app group between the app and its widget. There's no account and no internet connection required to use the app. CheatSheet does not transmit your notes to an app-operated server.
-
-Fully localized in English and Spanish, including onboarding, starter notes, and accessibility labels.
-
-Lightweight, native, and built so jotting something down or looking something up is instant.
-```
-
-## 7. Keywords (66/100 characters)
+iOS (159/170 characters):
 
 ```
-checklist,reminder,git,widget,productivity,code,snippets,todo,ipad
+Pin the note you keep looking up to your Home Screen: git commands, a release checklist, keyboard shortcuts. Notes stay on your device, and there's no account.
 ```
 
-This is the staged iOS keyword list. Mac has a separate 94-character list;
-preserve the platform-specific metadata.
+Mac (127/170 characters). This can change on the live Mac 1.2 version now:
 
-## 8. What's New in This Version (314/4,000 characters)
+```
+Pin the note you keep looking up to your desktop, or open it from the menu bar. Notes stay on your Mac, and there's no account.
+```
 
-Both live 1.2 versions currently have an empty What's New field. The first
-iOS release has no editable What's New field; leave it blank as documented in
-[`physical-device-qa.md`](physical-device-qa.md). Keep the text below as a draft
-for a release where the field is available. It must match the eventual uploaded
-candidate. Do not change the waiting Mac version's metadata.
+## 6. Description
+
+Written with the humanizer rules. Every claim is checked against the code.
+Earlier drafts claimed an iOS menu bar widget and that nothing ever leaves the
+device; both were removed.
+
+iOS (943/4,000 characters):
+
+```
+CheatSheet is for the short notes you look up over and over: git commands, a release checklist, keyboard shortcuts, the flags you always forget.
+
+Pin one note and it appears in a Home Screen widget, in small, medium, or large. When you edit the note, the widget updates to match.
+
+Notes are plain text. Start a line with # for a heading, - for a bullet, or - [ ] for a checklist item, and previews and the widget show it formatted. Mark an item done with - [x].
+
+Each note gets one of ten colors, one of four fonts (Mono, System, Rounded, or Serif), and one of three text sizes. Search checks titles and note text as you type. On iPad, the note list and the editor sit side by side.
+
+Deleted notes stay in Trash for 30 days, so you can bring back one you removed by mistake.
+
+There's no account. Notes are stored on your device and the app works offline. CheatSheet is open source under the MIT license and is available in English and Spanish.
+```
+
+Mac 1.2.1 (942/4,000 characters):
+
+```
+CheatSheet is for the short notes you look up over and over: git commands, a release checklist, Xcode shortcuts, the flags you always forget.
+
+Pin one note to a widget on your desktop or in Notification Center, in small, medium, or large. The menu bar icon opens your pinned note, your five most recent notes, and a field for a new note.
+
+Notes are plain text. Start a line with # for a heading, - for a bullet, or - [ ] for a checklist item, and previews and the widget show it formatted. Mark an item done with - [x].
+
+Each note gets one of ten colors, one of four fonts (Mono, System, Rounded, or Serif), and one of three text sizes. Search checks titles and note text as you type.
+
+Deleted notes stay in Trash for 30 days, so you can bring back one you removed by mistake.
+
+There's no account. Notes are stored on your Mac and the app works offline. CheatSheet is open source under the MIT license and is available in English and Spanish.
+```
+
+## 7. Keywords
+
+Keywords skip words already in the name or subtitle. "cheat" and "sheet" are
+separate because the name has them only as one word.
+
+iOS (98/100 characters):
+
+```
+cheat,sheet,snippets,git,terminal,shell,code,developer,shortcuts,reference,todo,sticky,home,screen
+```
+
+Mac 1.2.1 (97/100 characters):
+
+```
+cheat,sheet,snippets,git,terminal,shell,code,developer,shortcuts,reference,sticky,menubar,desktop
+```
+
+## 8. What's New in This Version
+
+The first iOS release has no editable What's New field; leave it blank as
+documented in [`physical-device-qa.md`](physical-device-qa.md).
+
+Mac 1.2.1 (304/4,000 characters). Mac 1.2 (build 39) is live, so
+this lists only what changed since that build:
+
+```
+What's new in 1.2.1:
+- Color, font, and text size are now together in Style, above the editor.
+- The widget no longer repeats a note's title when the note starts with it as a heading.
+- After you restore a note and leave Trash, that note stays selected.
+- The app no longer includes an analytics library.
+```
+
+The 1.2 draft below is kept for reference only:
 
 ```
 What's new in 1.2:
@@ -123,70 +162,59 @@ was run in this session; local policy forbids restoring that runtime.
 | Support URL | `https://cheatsheet.apphq.online/` |
 | Marketing URL | `https://cheatsheet.apphq.online/` (branded landing page) |
 | Privacy Policy URL | `https://cheatsheet.apphq.online/privacy` (corrected policy published) |
-| Contact email | `weskcode@duck.com` |
+| App Review contact email | `weskcode@duck.com` (Wes chose it on 2026-12-07; ASC had `keetchcode@gmail.com`) |
 
 The URL table describes iOS and app-level privacy fields. Mac support remains
 `https://github.com/weskcode/cheatsheet/issues` and its marketing URL is empty.
 No Mac field was changed.
 
 The corrected AppHQ privacy policy was published and read back on 2026-11-04.
-It discloses that TelemetryDeck is included but disabled in version 1.2.
+It says TelemetryDeck is included but disabled. That stays true for Mac build
+39 only; update the hosted policy after the SDK-free builds ship.
 The existing name, contact, download URL, and description fields were preserved.
 The separate GitHub Pages policy previously described active analytics signals;
 its deployment remains unverified. App Store Connect uses the corrected AppHQ URL.
 
 ## 10. App Privacy ("Nutrition Label") questionnaire
 
-The owner's selected answer for version 1.2 is **Data Not Collected**.
-`AnalyticsService` uses a placeholder App ID, so both SDK initialization and
-signal sending return without calling TelemetryDeck. The dependency remains
-included in the app.
+The published answer for version 1.2 is **Data Not Collected**. The TelemetryDeck
+SDK was removed from every target on 2026-12-07 (Wes's decision). The app and
+widget manifests set `NSPrivacyCollectedDataTypes` to an empty array and
+tracking to false. With no third-party manifest left, the iOS archive's
+aggregate privacy report matches Data Not Collected.
 
-A restored web-session check on 2026-11-04 confirmed Data Not Collected is
-published. The program license (version 5033) and Developer Agreement are active.
-After the owner's acceptance, a fresh agreement readback returned `pending=false`
-and no contract messages. The earlier Schedule 2 alert is cleared. No agreement
-was accepted by the agent. The public API alone does not establish privacy
-publication.
-
-The approved app-manifest correction sets `NSPrivacyCollectedDataTypes` to an
-empty array, matching the disabled runtime behavior. The widget manifest also
-declares no collected data types. Tracking is false in both owned manifests.
-TelemetryDeck's bundled manifest remains unchanged: it declares Product
-Interaction and Device ID for Analytics. Account for those declarations when
-inspecting the final archive's aggregate privacy report. This does not mean
-the disabled SDK is collecting data; recheck runtime behavior before answering
-App Privacy for the final build. Enabling analytics or changing the dependency
-requires separate approval. Submitted build 42 does not contain this correction.
+Mac 1.2 (build 39) is live and contains the disabled SDK. Its
+own privacy manifest declares Product Interaction and Device ID for Analytics.
+A later Mac build drops it.
 
 ## 11. Screenshots
 
 Available in [`AppStoreScreenshots/final/`](../AppStoreScreenshots/final/README.md):
-10 iPhone (1320×2868), 3 earlier iPad (2064×2752), and 10 Mac
-(2880×1800) images are available locally. App Store Connect currently has
-10 iPhone, 3 iPad, and 3 Mac screenshots. The uploaded Mac set differs
-from the current local Mac set. Uploading replacements is a separate action.
+6 iPhone (1320×2868), 3 iPad (2064×2752), and 6 Mac (2880×1800) images,
+all recaptured on 2026-12-07 except `iphone-01.png`. App Store Connect still has
+the earlier 10 iPhone, 3 iPad, and 3 Mac screenshots. iPhone and iPad uploads
+go with the iOS 1.2 resubmission; Mac uploads need the new Mac 1.2.1 version.
 
-## 12. Review notes draft (2,991/4,000 characters)
+## 12. Review notes draft (2,963/4,000 characters)
 
-This answers Apple's six requests. Replace the recording placeholders with
-verified physical-device evidence and bind the analytics statement to the final
-candidate before staging it. Do not submit this block with placeholders.
-The Mac version is waiting for review and has platform-specific notes; do not
-replace those notes while preparing the iOS response.
+This answers Apple's six requests. Replace the three recording placeholders
+with the verified device, OS version, and TestFlight build before staging it.
+Upload the recording as an App Review attachment. Do not submit this block with
+placeholders. Mac 1.2 is live; Mac 1.2.1 gets its own review notes.
 
 ```
 CheatSheet 1.2 - Additional review information
 
 1. Physical-device demonstration
-Recording: [INSERT FINAL-CANDIDATE PHYSICAL-DEVICE VIDEO URL]
-Device, OS version, and build: [INSERT VERIFIED RECORDING DETAILS]
+A screen recording is attached in App Review Information. It begins on the Home Screen, launches the app, and shows the typical flow: onboarding, creating and editing a note, Style, search, pinning a note, the Home Screen widget, Settings, and Trash and restore.
+Device: [INSERT DEVICE MODEL], iOS [INSERT VERSION], CheatSheet 1.2 ([INSERT BUILD]) from TestFlight.
+The app has no accounts, user-generated content shared with others, or paid content, so those flows are not shown.
 
 2. Purpose and audience
-CheatSheet is a personal notes and checklist app for the general public, including developers keeping coding notes and command reminders. It helps people capture and find short reference information and display a selected note in a widget. It is not restricted to a business or organization.
+CheatSheet is a personal notes and checklist app for the general public, including developers who keep coding notes and command reminders. Short reference text that people look up often, such as commands or checklists, gets lost in long notes apps and browser tabs. CheatSheet keeps it one tap away and can show one note in a Home Screen widget. It is not restricted to a business or organization.
 
 3. Setup and main features
-No account, login credentials, sample files, or external hardware are required. Complete onboarding if shown. Open a starter note or choose New Note, then enter a title and text.
+No account, login credentials, sample files, or external hardware are required. Complete onboarding if shown. Open a starter note or tap New Note, then enter a title and text.
 
 Try these lines to see formatting in previews and widgets:
 # Heading
@@ -194,38 +222,36 @@ Try these lines to see formatting in previews and widgets:
 - [ ] Incomplete task
 - [x] Completed task
 
-Open Style above the editor to change color, font style, and text size. Search finds notes by title and text. Move a disposable note to Trash, open Show Trash, and restore it. Trash retains notes for up to 30 days; permanent deletion is also available.
+Tap Style above the editor to change color, font style, and text size. Search finds notes by title and text. Move a note to Trash, open Show Trash, and restore it. Trash keeps notes for 30 days; permanent deletion is also available.
 
-Open a note and select the pin control labeled Use in Widget. Add CheatSheet through the system Home Screen widget picker on iPhone or iPad, or the desktop widget gallery on Mac. Small, medium, and large widgets display the selected note. Pin another note to change the selection. On Mac, the menu bar icon provides quick access to the pinned note, recent notes, and New Note.
+Open a note and tap the pin control labeled Use in Widget. Add the CheatSheet widget from the Home Screen widget picker on iPhone or iPad. Small, medium, and large widgets show the selected note. Pin another note to change it.
 
-Settings includes Show widget setup hint, Show onboarding next launch, and the privacy policy link.
+Settings includes Show widget setup hint, Show onboarding next launch, and a Privacy Policy link.
 
-Users write private local notes. There are no accounts, public posting, social feeds, subscriptions, or in-app purchases. Registration, login, account deletion, public-content reporting and blocking, and paid-content flows do not apply.
+Users write private local notes. There are no accounts, public posting, social feeds, subscriptions, or in-app purchases. Registration, login, account deletion, content reporting and blocking, and paid-content flows do not apply.
 
 4. External services and tools
-Core features use Apple's SwiftUI, SwiftData, and WidgetKit frameworks and an App Group container shared with the widget. Notes are stored locally and core features work offline. There is no external authentication, payment, AI, or content-provider service.
-
-The current source includes the TelemetryDeck SDK, with analytics initialization and usage signals disabled. No analytics data is sent by this configuration. The SDK retains its own potential-data privacy declarations. The privacy policy is https://cheatsheet.apphq.online/privacy . Opening support or privacy links uses the browser.
+Core features use only Apple frameworks: SwiftUI, SwiftData, and WidgetKit, with an App Group container shared with the widget. Notes are stored on the device and all note features work offline. The app contains no third-party SDKs and uses no external authentication, payment, analytics, AI, or content service. The Privacy Policy and support links open in Safari: https://cheatsheet.apphq.online/privacy
 
 5. Regional behavior
-Features are the same in every region where the app is distributed. The app and widget support English and Spanish, with locale-aware dates and times. Store availability can differ by territory.
+The app functions the same in all regions where it is distributed. The app and widget support English and Spanish, with locale-aware dates and times.
 
 6. Regulated services and third-party material
-CheatSheet is a personal productivity tool. It does not provide regulated professional services or distribute a catalog of protected third-party content. Users enter their own notes. No industry credentials or third-party content authorization are required for these features.
+CheatSheet is a personal productivity tool. It does not operate in a regulated industry and contains no protected third-party material. Users enter their own notes. No credentials or licenses are required.
 ```
 
 App Store Connect also asks for App Review Contact Information: a separate
 first name, last name, phone number, and email, kept for Apple's internal
-use during review. Use `weskcode@duck.com` for the email field there.
+use during review. The email is `weskcode@duck.com`.
 
 ---
 
 ## Release state
 
-Both 1.2 versions use **MANUAL** release. iOS is **REJECTED**; Mac is
-**WAITING_FOR_REVIEW**. No release setting was changed. Build 42's conditional
-approval remains unmet; it does not approve a replacement candidate, upload,
-metadata publication, or submission.
+Both 1.2 versions use **MANUAL** release. On 2026-12-07, iOS 1.2 was
+**REJECTED** (Guideline 2.1) and Mac 1.2 (build 39) was **READY_FOR_SALE**. The
+next Mac release is 1.2.1. No release setting was changed. Uploads, metadata
+publication and submission each still need Wes's named approval.
 
 ## Open items: need you or App Store Connect access
 
@@ -248,8 +274,8 @@ metadata publication, or submission.
   `0a55950`; final-candidate runtime and archive privacy
   aggregation checks remain pending as described in section 10.
 - **Mac App Store screenshots**: the uploaded set contains three images.
-  Ten 2880×1800 images exist locally, from `mac-01.png` through `mac-10.png`.
-  The uploaded set was inspected separately and has not been replaced.
+  Six 2880×1800 images exist locally, `mac-01.png` through `mac-06.png`.
+  They replace the uploaded set when Mac 1.2.1 is prepared.
 - **Compatibility and declarations**: the restored web session confirmed
   iOS-on-Mac and iOS-on-Vision-Pro are enabled; neither setting was changed.
   This readback does not prove runtime compatibility. The returned medical-device

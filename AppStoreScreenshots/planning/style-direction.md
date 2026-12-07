@@ -52,7 +52,17 @@ The full 15-concept shortlist in `shortlist.md`, across iPhone, iPad, and
 Mac. iPad reuses the same phone-style bezel proportions adjusted for its own
 aspect ratio; Mac needs a different frame treatment entirely (no phone
 bezel: a window-chrome or bezel-free full-bleed treatment, since Mac
-screenshots aren't phone-shaped) and hasn't been designed yet.
+screenshots aren't phone-shaped).
+
+## Mac (decided 2026-12-07)
+
+Wes chose direction A, "same family as iPhone", over a real-desktop wallpaper
+direction and a zoomed eyebrow-and-headline direction. Six images, one feature
+each, on the brand gradient with the centered caption used by the iPhone set.
+The app window is captured at about 1100 x 720 points so its text stays readable
+at store size. The desktop widget and menu bar panel are live captures placed
+beside the window, never mocked. `templates/render_mac.py` renders the set from
+`raw/mac/` using the `layout+source` entries in `final/captions.tsv`.
 
 ## Localization
 

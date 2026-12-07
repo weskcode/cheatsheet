@@ -39,6 +39,12 @@ final class MarketingScreenshotTests: XCTestCase {
         add(a)
     }
 
+    // Menus fade in; capturing on first existence shows the previous rows through them.
+    private func shootAfterSettling(_ app: XCUIApplication, _ name: String) {
+        Thread.sleep(forTimeInterval: 1.0)
+        shoot(app, name)
+    }
+
     private var isPad: Bool { XCUIApplication().collectionViews["Sidebar"].exists }
 
     func testCaptureMarketingSet() throws {
@@ -55,7 +61,7 @@ final class MarketingScreenshotTests: XCTestCase {
 
         // Show a different, task-focused note.
         let back = app.stackBackButton
-        back.tap()
+        if !isPad { back.tap() }
         app.staticTexts["Ship Checklist"].firstMatch.tap()
         XCTAssertTrue(app.textFields["note-title-field"].waitForExistence(timeout: 15))
         shoot(app, "M3-checklist")
@@ -74,7 +80,7 @@ final class MarketingScreenshotTests: XCTestCase {
             XCTFail("Font menu did not open for the marketing capture")
             return
         }
-        shoot(app, "M4-font-menu")
+        shootAfterSettling(app, "M4-font-menu")
         // Leave the note on its default Mono rather than mutating it.
         if app.buttons["Mono"].firstMatch.exists { app.buttons["Mono"].firstMatch.tap() }
 
@@ -88,7 +94,7 @@ final class MarketingScreenshotTests: XCTestCase {
             XCTFail("Text size menu did not open for the marketing capture")
             return
         }
-        shoot(app, "M8-size-menu")
+        shootAfterSettling(app, "M8-size-menu")
         app.buttons["Medium"].firstMatch.tap()
         app.buttons["note-style-done-button"].tap()
 

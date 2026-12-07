@@ -11,11 +11,9 @@ Simulator checks supplement physical-device testing; they do not replace it.
   iPhone SE already has matching local development profiles; no registration
   or profile refresh is needed for that device. The approved test-target team
   setting is now configured; its signed physical-device test build passed.
-- The app includes TelemetryDeck with initialization and signals disabled.
-  Its app privacy manifest now declares no collected data. The bundled SDK
-  retains its own Product Interaction and Device ID declarations for Analytics;
-  the aggregate archive report will therefore still include those SDK types.
-  The corrected AppHQ policy was published and read back on 2026-11-04.
+- The TelemetryDeck SDK was removed on 2026-12-07. The app and widget
+  privacy manifests declare no collected data, and no third-party manifest
+  remains in the iOS archive. Mac build 39 still contains the disabled SDK.
 - Settings now includes the approved separate Privacy Policy row, localized
   in English and Spanish. On 2026-11-04, three focused tests passed on a
   physical iPhone SE running iOS 27.2 at source `0a55950`: the policy link
@@ -67,9 +65,7 @@ Scripts/verify-project-config.sh
 Scripts/verify-localization.sh
 Scripts/verify-build-sdk.sh
 xcodegen generate --spec project.yml
-mkdir -p CheatSheet.xcodeproj/project.xcworkspace/xcshareddata/swiftpm
-cp ci_scripts/Package.resolved CheatSheet.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
-xcodebuild -showdestinations -project CheatSheet.xcodeproj -scheme CheatSheetiOSUI -disableAutomaticPackageResolution -onlyUsePackageVersionsFromResolvedFile
+xcodebuild -showdestinations -project CheatSheet.xcodeproj -scheme CheatSheetiOSUI
 ```
 
 Select the exact destination reported by Xcode. Use an existing iOS 27+
@@ -94,8 +90,6 @@ xcodebuild test \
   -derivedDataPath "$qa_results/DerivedData" \
   -resultBundlePath "$qa_results/UI.xcresult" \
   -parallel-testing-enabled NO \
-  -disableAutomaticPackageResolution \
-  -onlyUsePackageVersionsFromResolvedFile \
   -only-testing:CheatSheetiOSUITests/CheatSheetiOSUITests \
   -only-testing:CheatSheetiOSUITests/CheatSheetiOSSpanishLocaleUITests \
   > "$qa_results/UI.log" 2>&1

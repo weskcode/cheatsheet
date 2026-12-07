@@ -21,7 +21,7 @@ below describes version 1.2, built from `4bef828`.
 | Support | https://github.com/weskcode/cheatsheet/issues |
 | Email | weskcode@duck.com |
 | Icon | `Docs/Images/cheatsheet-app-icon.png` (1024 × 1024, exported from `CheatSheetApp/Resources/AppIcon.icon`) |
-| Screenshots | `AppStoreScreenshots/final/` (10 iPhone, 3 earlier iPad, and 10 Mac images) and `Docs/Images/` (5 marketing photos) |
+| Screenshots | `AppStoreScreenshots/final/` (6 iPhone, 3 iPad, and 6 Mac images) and `Docs/Images/` (5 marketing photos) |
 
 ## Boilerplate (for a press kit "About" section or article footer)
 
@@ -136,7 +136,7 @@ is now built for iOS 26 and macOS 26.
 Keep every public claim inside what's actually true of this build: no
 review counts, ratings, "#1", or award language until they're real. The
 open-source and on-device-storage claims above are directly verifiable in
-the source, so lead with them. Version 1.2 includes TelemetryDeck with
-initialization and usage signals disabled. Do not claim that the SDK has been removed, or extend the
-version-specific analytics statement to future releases without checking
-their configuration.
+the source, so lead with them. The iOS candidate contains no analytics SDK.
+The macOS 1.2 build (39) still contains TelemetryDeck with initialization and
+usage signals disabled. Do not claim the Mac build has no SDK until a
+replacement Mac build ships.

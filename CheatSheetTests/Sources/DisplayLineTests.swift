@@ -94,6 +94,24 @@ struct DisplayLineTests {
         #expect(task.text == "Run tests")
     }
 
+    @Test func linesBelowTitleSkipOnlyAHeadingThatRepeatsTheTitle() {
+        let repeating = CheatSheetNote(title: "Git Rescue", body: "# git rescue\n- git stash -u")
+        let informative = CheatSheetNote(title: "Git Rescue", body: "# Before you push\n- git stash -u")
+        let plainFirstLine = CheatSheetNote(title: "Git Rescue", body: "Git Rescue\n- git stash -u")
+
+        #expect(repeating.displayLinesBelowTitle.map(\.text) == ["git stash -u"])
+        #expect(informative.displayLinesBelowTitle.map(\.text) == ["Before you push", "git stash -u"])
+        #expect(plainFirstLine.displayLinesBelowTitle.map(\.text) == ["Git Rescue", "git stash -u"])
+    }
+
+    @Test func linesBelowTitleHandleUntitledAndTitleOnlyNotes() {
+        let untitled = CheatSheetNote(title: "  ", body: "# Untitled Note\n- Item")
+        let titleOnly = CheatSheetNote(title: "Release", body: "# Release")
+
+        #expect(untitled.displayLinesBelowTitle.map(\.text) == ["Item"])
+        #expect(titleOnly.displayLinesBelowTitle.isEmpty)
+    }
+
     @Test func previewLineFallsBackForEmptyNotes() {
         #expect("\n  \n".notePreviewLine == "Empty note")
     }

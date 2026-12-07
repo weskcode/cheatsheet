@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render the approved centered-caption iPhone and Mac screenshot sets."""
+"""Render the approved centered-caption iPhone set. render_mac.py renders the Mac set."""
 
 import argparse
 import csv
@@ -9,7 +9,7 @@ from compose_screenshot import compose_centered
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SIZES = {"iphone": (1320, 2868), "mac": (2880, 1800)}
+SIZES = {"iphone": (1320, 2868)}
 
 
 def main():
@@ -19,6 +19,8 @@ def main():
     with (ROOT / "final" / "captions.tsv").open(newline="") as manifest:
         for row in csv.DictReader(manifest, delimiter="\t"):
             device = row["device"]
+            if device not in SIZES:
+                continue
             if args.device and args.device != device:
                 continue
             source = ROOT / "raw" / row["source"]
