@@ -1,10 +1,10 @@
 # CheatSheet 1.2: App Store Release Kit
 
-Draft metadata for version **1.2**. ASC currently references macOS build **39**
-and iOS build **42**, which predate the focused-editor changes. No final
-replacement build has been approved or uploaded. Check this copy against the
-final candidate before staging it. Physical-device QA and the recording remain
-pending. Character counts below are measured from these draft text blocks.
+Draft metadata for version **1.2**. iOS 1.2 was rejected under Guideline 2.1
+(Information Needed) with build 42. The replacement candidate removes the
+TelemetryDeck SDK and builds from `main` in Xcode Cloud. The physical-device
+recording remains pending. Character counts below are measured from these
+draft text blocks.
 
 Spanish listing copy is drafted in
 [`Docs/app-store-localization-es.md`](app-store-localization-es.md).
@@ -33,9 +33,8 @@ content-frequency answers **NONE** and the listed feature booleans false.
 Preserve the existing answers unless a product change requires reassessment.
 A 4+ rating is separate from the Made for Kids designation.
 
-The current source disables TelemetryDeck initialization and signals.
-CheatSheet's own privacy manifest declares no collected data. The retained
-SDK has its own potential-data declarations; see section 10.
+The iOS candidate contains no third-party SDK. CheatSheet's own privacy
+manifests declare no collected data; see section 10.
 
 ## 3. App Name (30/30 characters)
 
@@ -123,41 +122,30 @@ was run in this session; local policy forbids restoring that runtime.
 | Support URL | `https://cheatsheet.apphq.online/` |
 | Marketing URL | `https://cheatsheet.apphq.online/` (branded landing page) |
 | Privacy Policy URL | `https://cheatsheet.apphq.online/privacy` (corrected policy published) |
-| Contact email | `weskcode@duck.com` |
+| App Review contact email | `weskcode@duck.com` (Wes chose it on 2026-12-07; ASC had `keetchcode@gmail.com`) |
 
 The URL table describes iOS and app-level privacy fields. Mac support remains
 `https://github.com/weskcode/cheatsheet/issues` and its marketing URL is empty.
 No Mac field was changed.
 
 The corrected AppHQ privacy policy was published and read back on 2026-11-04.
-It discloses that TelemetryDeck is included but disabled in version 1.2.
+It says TelemetryDeck is included but disabled. That stays true for Mac build
+39 only; update the hosted policy after the SDK-free builds ship.
 The existing name, contact, download URL, and description fields were preserved.
 The separate GitHub Pages policy previously described active analytics signals;
 its deployment remains unverified. App Store Connect uses the corrected AppHQ URL.
 
 ## 10. App Privacy ("Nutrition Label") questionnaire
 
-The owner's selected answer for version 1.2 is **Data Not Collected**.
-`AnalyticsService` uses a placeholder App ID, so both SDK initialization and
-signal sending return without calling TelemetryDeck. The dependency remains
-included in the app.
+The published answer for version 1.2 is **Data Not Collected**. The TelemetryDeck
+SDK was removed from every target on 2026-12-07 (Wes's decision). The app and
+widget manifests set `NSPrivacyCollectedDataTypes` to an empty array and
+tracking to false. With no third-party manifest left, the iOS archive's
+aggregate privacy report matches Data Not Collected.
 
-A restored web-session check on 2026-11-04 confirmed Data Not Collected is
-published. The program license (version 5033) and Developer Agreement are active.
-After the owner's acceptance, a fresh agreement readback returned `pending=false`
-and no contract messages. The earlier Schedule 2 alert is cleared. No agreement
-was accepted by the agent. The public API alone does not establish privacy
-publication.
-
-The approved app-manifest correction sets `NSPrivacyCollectedDataTypes` to an
-empty array, matching the disabled runtime behavior. The widget manifest also
-declares no collected data types. Tracking is false in both owned manifests.
-TelemetryDeck's bundled manifest remains unchanged: it declares Product
-Interaction and Device ID for Analytics. Account for those declarations when
-inspecting the final archive's aggregate privacy report. This does not mean
-the disabled SDK is collecting data; recheck runtime behavior before answering
-App Privacy for the final build. Enabling analytics or changing the dependency
-requires separate approval. Submitted build 42 does not contain this correction.
+Mac build 39 is still waiting for review and contains the disabled SDK. Its
+own privacy manifest declares Product Interaction and Device ID for Analytics.
+A later Mac build drops it.
 
 ## 11. Screenshots
 
@@ -167,26 +155,26 @@ Available in [`AppStoreScreenshots/final/`](../AppStoreScreenshots/final/README.
 10 iPhone, 3 iPad, and 3 Mac screenshots. The uploaded Mac set differs
 from the current local Mac set. Uploading replacements is a separate action.
 
-## 12. Review notes draft (2,991/4,000 characters)
+## 12. Review notes draft (2,941/4,000 characters)
 
-This answers Apple's six requests. Replace the recording placeholders with
-verified physical-device evidence and bind the analytics statement to the final
-candidate before staging it. Do not submit this block with placeholders.
-The Mac version is waiting for review and has platform-specific notes; do not
-replace those notes while preparing the iOS response.
+This answers Apple's six requests. Replace the three recording placeholders
+with the verified device, OS version, and TestFlight build before staging it.
+Upload the recording as an App Review attachment. Do not submit this block with
+placeholders. Do not replace the waiting Mac version's notes.
 
 ```
 CheatSheet 1.2 - Additional review information
 
 1. Physical-device demonstration
-Recording: [INSERT FINAL-CANDIDATE PHYSICAL-DEVICE VIDEO URL]
-Device, OS version, and build: [INSERT VERIFIED RECORDING DETAILS]
+A screen recording is attached in App Review Information. It begins on the Home Screen, launches the app, and shows the typical flow: onboarding, creating and editing a note, Style, search, pinning a note, the Home Screen widget, Settings, and Trash and restore.
+Device: [INSERT DEVICE MODEL], iOS [INSERT VERSION], CheatSheet 1.2 ([INSERT BUILD]) from TestFlight.
+The app has no accounts, user-generated content shared with others, or paid content, so those flows are not shown.
 
 2. Purpose and audience
-CheatSheet is a personal notes and checklist app for the general public, including developers keeping coding notes and command reminders. It helps people capture and find short reference information and display a selected note in a widget. It is not restricted to a business or organization.
+CheatSheet is a personal notes and checklist app for the general public, including developers who keep coding notes and command reminders. It solves a simple problem: short reference information you need often is hard to find quickly. CheatSheet keeps it one tap away and can show one selected note in a Home Screen widget. It is not restricted to a business or organization.
 
 3. Setup and main features
-No account, login credentials, sample files, or external hardware are required. Complete onboarding if shown. Open a starter note or choose New Note, then enter a title and text.
+No account, login credentials, sample files, or external hardware are required. Complete onboarding if shown. Open a starter note or tap New Note, then enter a title and text.
 
 Try these lines to see formatting in previews and widgets:
 # Heading
@@ -194,29 +182,27 @@ Try these lines to see formatting in previews and widgets:
 - [ ] Incomplete task
 - [x] Completed task
 
-Open Style above the editor to change color, font style, and text size. Search finds notes by title and text. Move a disposable note to Trash, open Show Trash, and restore it. Trash retains notes for up to 30 days; permanent deletion is also available.
+Tap Style above the editor to change color, font style, and text size. Search finds notes by title and text. Move a note to Trash, open Show Trash, and restore it. Trash keeps notes for 30 days; permanent deletion is also available.
 
-Open a note and select the pin control labeled Use in Widget. Add CheatSheet through the system Home Screen widget picker on iPhone or iPad, or the desktop widget gallery on Mac. Small, medium, and large widgets display the selected note. Pin another note to change the selection. On Mac, the menu bar icon provides quick access to the pinned note, recent notes, and New Note.
+Open a note and tap the pin control labeled Use in Widget. Add the CheatSheet widget from the Home Screen widget picker on iPhone or iPad. Small, medium, and large widgets show the selected note. Pin another note to change it.
 
-Settings includes Show widget setup hint, Show onboarding next launch, and the privacy policy link.
+Settings includes Show widget setup hint, Show onboarding next launch, and a Privacy Policy link.
 
-Users write private local notes. There are no accounts, public posting, social feeds, subscriptions, or in-app purchases. Registration, login, account deletion, public-content reporting and blocking, and paid-content flows do not apply.
+Users write private local notes. There are no accounts, public posting, social feeds, subscriptions, or in-app purchases. Registration, login, account deletion, content reporting and blocking, and paid-content flows do not apply.
 
 4. External services and tools
-Core features use Apple's SwiftUI, SwiftData, and WidgetKit frameworks and an App Group container shared with the widget. Notes are stored locally and core features work offline. There is no external authentication, payment, AI, or content-provider service.
-
-The current source includes the TelemetryDeck SDK, with analytics initialization and usage signals disabled. No analytics data is sent by this configuration. The SDK retains its own potential-data privacy declarations. The privacy policy is https://cheatsheet.apphq.online/privacy . Opening support or privacy links uses the browser.
+Core features use only Apple frameworks: SwiftUI, SwiftData, and WidgetKit, with an App Group container shared with the widget. Notes are stored on the device and all note features work offline. The app contains no third-party SDKs and uses no external authentication, payment, analytics, AI, or content service. The Privacy Policy and support links open in Safari: https://cheatsheet.apphq.online/privacy
 
 5. Regional behavior
-Features are the same in every region where the app is distributed. The app and widget support English and Spanish, with locale-aware dates and times. Store availability can differ by territory.
+The app functions the same in all regions where it is distributed. The app and widget support English and Spanish, with locale-aware dates and times.
 
 6. Regulated services and third-party material
-CheatSheet is a personal productivity tool. It does not provide regulated professional services or distribute a catalog of protected third-party content. Users enter their own notes. No industry credentials or third-party content authorization are required for these features.
+CheatSheet is a personal productivity tool. It does not operate in a regulated industry and contains no protected third-party material. Users enter their own notes. No credentials or licenses are required.
 ```
 
 App Store Connect also asks for App Review Contact Information: a separate
 first name, last name, phone number, and email, kept for Apple's internal
-use during review. Use `weskcode@duck.com` for the email field there.
+use during review. The email is `weskcode@duck.com`.
 
 ---
 

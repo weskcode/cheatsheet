@@ -246,7 +246,6 @@ final class NoteStore {
         persistImmediately()
 
         if isNewPin {
-            AnalyticsService.send("Note.pinned")
             recordPinForReviewPrompt()
         }
     }

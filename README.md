@@ -176,7 +176,7 @@ After running the app once, add the CheatSheet widget from the macOS widget gall
 
 ## Privacy
 
-CheatSheet stores notes locally on device. It has no accounts or sync. Version 1.2 includes the TelemetryDeck SDK with analytics initialization and usage signals disabled. It sends no analytics data.
+CheatSheet stores notes locally on device. It has no accounts or sync. The iOS and iPadOS app contains no analytics or tracking SDK, and no build sends analytics data. The macOS 1.2 build (39) still contains the TelemetryDeck SDK with initialization and signals disabled; later builds remove it.
 See the public [Privacy Policy](PRIVACY.md) for the complete disclosure.
 
 ## Product Principles

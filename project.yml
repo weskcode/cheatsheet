@@ -1,8 +1,4 @@
 name: CheatSheet
-packages:
-  TelemetryDeck:
-    url: https://github.com/TelemetryDeck/SwiftSDK
-    from: "2.14.2"
 options:
   bundleIdPrefix: com.wesleykeetch
   deploymentTarget:
@@ -40,7 +36,6 @@ targets:
     dependencies:
       - target: CheatSheetWidgets
         embed: true
-      - package: TelemetryDeck
     entitlements:
       path: CheatSheetApp/CheatSheet.entitlements
       properties:
@@ -130,9 +125,6 @@ targets:
       - path: Shared/Sources
       - path: CheatSheetApp/Sources/NoteStore.swift
       - path: CheatSheetApp/Sources/ScreenshotDemoContent.swift
-      - path: CheatSheetApp/Sources/AnalyticsService.swift
-    dependencies:
-      - package: TelemetryDeck
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.wesleykeetch.wesleycheatsheet.tests
@@ -171,7 +163,6 @@ targets:
     dependencies:
       - target: CheatSheetiOSWidgets
         embed: true
-      - package: TelemetryDeck
     entitlements:
       path: CheatSheetApp/CheatSheet-iOS.entitlements
       properties:
@@ -194,9 +185,6 @@ targets:
       - path: Shared/Sources
       - path: CheatSheetApp/Sources/NoteStore.swift
       - path: CheatSheetApp/Sources/ScreenshotDemoContent.swift
-      - path: CheatSheetApp/Sources/AnalyticsService.swift
-    dependencies:
-      - package: TelemetryDeck
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.wesleykeetch.wesleycheatsheet.ios.tests
