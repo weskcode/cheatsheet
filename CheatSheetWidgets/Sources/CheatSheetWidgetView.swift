@@ -27,7 +27,7 @@ struct CheatSheetWidgetView: View {
 
     private func noteView(_ note: CheatSheetNote) -> some View {
         let limit = family.lineLimit(for: fontSize)
-        let allLines = note.displayLines
+        let allLines = note.displayLinesBelowTitle
         let shownLines = Array(allLines.prefix(limit))
         let remainingCount = allLines.count - shownLines.count
 

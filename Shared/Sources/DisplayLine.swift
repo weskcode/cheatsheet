@@ -35,6 +35,18 @@ public extension CheatSheetNote {
 
         return lines
     }
+
+    /// Lines for a view that already shows `displayTitle` above them, without
+    /// a leading heading that only repeats that title.
+    var displayLinesBelowTitle: [DisplayLine] {
+        let lines = displayLines
+        guard let first = lines.first,
+              first.isHeading,
+              first.text.caseInsensitiveCompare(displayTitle) == .orderedSame else {
+            return lines
+        }
+        return Array(lines.dropFirst())
+    }
 }
 
 public extension String {
