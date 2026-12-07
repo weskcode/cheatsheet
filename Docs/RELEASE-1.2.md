@@ -2,9 +2,9 @@
 
 Master index for shipping 1.2. The submitted builds are macOS **39** and
 iOS **42**, both from `4bef828`. Xcode Cloud assigns these build numbers
-independently of the repository build setting. Both versions are waiting
-for review with manual release selected. Privacy publication and manifest
-consistency checks remain open in the release kit.
+independently of the repository build setting. iOS 1.2 (build 42) was
+rejected under Guideline 2.1 and needs a new build; Mac 1.2 (build 39) is live.
+The next Mac release is 1.2.1. Both use manual release.
 
 ## Documents in this release kit
 
