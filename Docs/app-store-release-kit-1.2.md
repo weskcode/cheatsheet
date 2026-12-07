@@ -183,7 +183,7 @@ widget manifests set `NSPrivacyCollectedDataTypes` to an empty array and
 tracking to false. With no third-party manifest left, the iOS archive's
 aggregate privacy report matches Data Not Collected.
 
-Mac build 39 is still waiting for review and contains the disabled SDK. Its
+Mac 1.2 (build 39) is live and contains the disabled SDK. Its
 own privacy manifest declares Product Interaction and Device ID for Analytics.
 A later Mac build drops it.
 
@@ -200,7 +200,7 @@ go with the iOS 1.2 resubmission; Mac uploads need the new Mac 1.2.1 version.
 This answers Apple's six requests. Replace the three recording placeholders
 with the verified device, OS version, and TestFlight build before staging it.
 Upload the recording as an App Review attachment. Do not submit this block with
-placeholders. Do not replace the waiting Mac version's notes.
+placeholders. Mac 1.2 is live; Mac 1.2.1 gets its own review notes.
 
 ```
 CheatSheet 1.2 - Additional review information
@@ -248,10 +248,10 @@ use during review. The email is `weskcode@duck.com`.
 
 ## Release state
 
-Both 1.2 versions use **MANUAL** release. iOS is **REJECTED**; Mac is
-**WAITING_FOR_REVIEW**. No release setting was changed. Build 42's conditional
-approval remains unmet; it does not approve a replacement candidate, upload,
-metadata publication, or submission.
+Both 1.2 versions use **MANUAL** release. On 2026-12-07, iOS 1.2 was
+**REJECTED** (Guideline 2.1) and Mac 1.2 (build 39) was **READY_FOR_SALE**. The
+next Mac release is 1.2.1. No release setting was changed. Uploads, metadata
+publication and submission each still need Wes's named approval.
 
 ## Open items: need you or App Store Connect access
 
