@@ -103,7 +103,11 @@ public final class SwiftDataCheatSheetNoteRepository: CheatSheetNoteRepository, 
 
         for (index, note) in notes.enumerated() {
             if let persistedNote = existingNotesByID.removeValue(forKey: note.id) {
-                persistedNote.update(with: note, sortIndex: index)
+                // Assigning unchanged values still marks the row dirty, so
+                // skip them and write only the notes that changed.
+                if !persistedNote.matches(note, sortIndex: index) {
+                    persistedNote.update(with: note, sortIndex: index)
+                }
             } else {
                 context.insert(PersistedCheatSheetNote(note: note, sortIndex: index))
             }
@@ -112,7 +116,9 @@ public final class SwiftDataCheatSheetNoteRepository: CheatSheetNoteRepository, 
         existingNotesByID.values.forEach(context.delete)
         duplicateExistingNotes.forEach(context.delete)
 
-        try context.save()
+        if context.hasChanges {
+            try context.save()
+        }
 
         // The notes themselves are durably saved at this point. A failure to
         // also update the widget's snapshot is a lesser, best-effort failure

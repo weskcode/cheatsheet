@@ -235,9 +235,10 @@ public enum CheatSheetFontSize: String, CaseIterable, Identifiable, Codable, Sen
 
     public static let storageKey = "cheatSheet.noteFontSize"
 
-    public static var sharedDefaults: UserDefaults {
+    // Created once: `@AppStorage(store:)` reads this every time a view is made.
+    // `UserDefaults` is thread-safe but not marked `Sendable`.
+    public nonisolated(unsafe) static let sharedDefaults: UserDefaults =
         (try? CheatSheetAppGroup.defaults()) ?? .standard
-    }
 
     public var id: String { rawValue }
 

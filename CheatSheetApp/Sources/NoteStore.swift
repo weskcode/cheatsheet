@@ -35,6 +35,9 @@ final class NoteStore {
     private(set) var persistenceStatus: PersistenceStatus = .ready
     private(set) var activeNotes: [CheatSheetNote] = []
     private(set) var archivedNotes: [CheatSheetNote] = []
+    /// Changes only when a note is added, removed, pinned, trashed, or restored,
+    /// so views can check membership without depending on every keystroke.
+    private(set) var activeNoteIDs: Set<CheatSheetNote.ID> = []
 
     var selectedNoteID: CheatSheetNote.ID? {
         didSet {
@@ -58,8 +61,8 @@ final class NoteStore {
     private var saveTask: Task<Void, Never>?
     /// Set when the initial load failed. Saving a snapshot the store never
     /// managed to read would overwrite the durable store with partial data, so
-    /// persistence stays suspended until a reload succeeds.
-    @ObservationIgnored
+    /// persistence stays suspended until a reload succeeds. Observed, because
+    /// views disable editing while it is set.
     private(set) var isPersistenceSuspended = false
     @ObservationIgnored
     private var saveGeneration = 0
@@ -127,6 +130,11 @@ final class NoteStore {
     var selectedNote: CheatSheetNote? {
         guard let selectedNoteID else { return nil }
         return notes.first { $0.id == selectedNoteID }
+    }
+
+    var selectedNoteIsActive: Bool {
+        guard let selectedNoteID else { return false }
+        return activeNoteIDs.contains(selectedNoteID)
     }
 
     func binding(for id: CheatSheetNote.ID) -> Binding<CheatSheetNote>? {
@@ -268,6 +276,8 @@ final class NoteStore {
 
     func flushPendingChanges() async {
         guard !isPersistenceSuspended else { return }
+        let didPurgeExpiredNotes = purgeExpiredArchivedNotes()
+        guard didPurgeExpiredNotes || hasUnsavedOrUnconfirmedChanges else { return }
         let snapshot = snapshotForPersistence()
         saveTask?.cancel()
         saveTask = nil
@@ -303,6 +313,18 @@ final class NoteStore {
             retryLoad()
         } else {
             persistImmediately()
+        }
+    }
+
+    /// False only when the last save succeeded and nothing changed since, so a
+    /// flush can skip rewriting the store. A save in flight or a failed save
+    /// still flushes, which keeps quit and background saves durable.
+    private var hasUnsavedOrUnconfirmedChanges: Bool {
+        switch persistenceStatus {
+        case .ready, .saved:
+            saveTask != nil
+        case .saving, .loadFailed, .saveFailed:
+            true
         }
     }
 
@@ -420,15 +442,18 @@ final class NoteStore {
 
     private func rebuildNoteCaches() {
         activeNotes = Self.sorted(notes.filter { !$0.isArchived })
+        activeNoteIDs = Set(activeNotes.map(\.id))
         archivedNotes = notes.filter(\.isArchived).sorted { lhs, rhs in
             (lhs.archivedAt ?? .distantPast) > (rhs.archivedAt ?? .distantPast)
         }
     }
 
-    private func purgeExpiredArchivedNotes() {
+    @discardableResult
+    private func purgeExpiredArchivedNotes() -> Bool {
         let retainedNotes = Self.removingExpiredArchivedNotes(from: notes, now: now())
-        guard retainedNotes.count != notes.count else { return }
+        guard retainedNotes.count != notes.count else { return false }
         notes = retainedNotes
+        return true
     }
 
     private func ensureSelectionIsValid() {

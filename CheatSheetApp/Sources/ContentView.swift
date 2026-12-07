@@ -7,11 +7,8 @@ struct ContentView: View {
     @Environment(\.requestReview) private var requestReview
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-    // Optional guidance yields to short layouts and to the space larger text needs.
-    @ScaledMetric(relativeTo: .body) private var widgetHintMinimumHeight: CGFloat = 480
     #endif
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
-    @AppStorage("showWidgetHints") private var showWidgetHints = true
     let store: NoteStore
     @State private var isShowingOnboarding = false
     @State private var isShowingTrash = CheatSheetLaunchEnvironment.isStartingInTrash
@@ -32,34 +29,19 @@ struct ContentView: View {
             .disabled(store.isPersistenceSuspended)
             #if os(macOS)
             .safeAreaInset(edge: .top, spacing: 0) {
-                PersistenceStatusBanner(
-                    status: store.persistenceStatus,
-                    canRetryLoad: store.isPersistenceSuspended,
-                    retryAction: store.retry
-                )
+                PersistenceStatusBannerHost(store: store)
             }
             #else
             // A top safe-area banner would sit between the status bar and the
             // nav bar, an unusual spot on iOS -- an alert is the more typical
             // way this class of error surfaces here.
-            .alert(
-                persistenceAlertTitle,
+            .modifier(PersistenceAlertModifier(
+                store: store,
+                isShowingOnboarding: isShowingOnboarding,
                 isPresented: $isPresentingPersistenceAlert
-            ) {
-                Button("Try Again", action: retryPersistence)
-                if !store.isPersistenceSuspended {
-                    Button("OK", role: .cancel) {}
-                }
-            } message: {
-                Text(persistenceAlertMessage)
-            }
-            .onChange(of: store.persistenceStatus) { _, newStatus in
-                if !isShowingOnboarding {
-                    isPresentingPersistenceAlert = newStatus.isFailure
-                }
-            }
+            ))
             #endif
-            .tint(Color(hex: CheatSheetPalette.blue.rawValue))
+            .tint(CheatSheetPalette.blue.color)
             .onChange(of: scenePhase) { _, newPhase in
                 guard newPhase != .active else { return }
                 Task {
@@ -150,7 +132,7 @@ struct ContentView: View {
         #if os(iOS)
         ContentToolbar(
             isShowingTrash: isShowingTrash,
-            selectedNoteIsArchived: store.selectedNote?.isArchived ?? true,
+            selectedNoteIsArchived: !store.selectedNoteIsActive,
             createAction: createNote,
             archiveAction: {
                 store.archiveSelectedNote()
@@ -164,7 +146,7 @@ struct ContentView: View {
         #else
         ContentToolbar(
             isShowingTrash: isShowingTrash,
-            selectedNoteIsArchived: store.selectedNote?.isArchived ?? true,
+            selectedNoteIsArchived: !store.selectedNoteIsActive,
             createAction: createNote,
             archiveAction: {
                 store.archiveSelectedNote()
@@ -202,9 +184,8 @@ struct ContentView: View {
     private var splitDetail: some View {
         if isShowingTrash {
             trashDetail
-        } else if let selectedNoteID = store.selectedNoteID,
-                  let note = store.binding(for: selectedNoteID) {
-            editorDetail(note: note, selectedNoteID: selectedNoteID)
+        } else if let selectedNoteID = store.selectedNoteID, store.selectedNoteIsActive {
+            NoteEditorDetail(store: store, noteID: selectedNoteID)
         } else {
             EmptyStateView {
                 showNotes(createNoteIfNeeded: false)
@@ -267,8 +248,8 @@ struct ContentView: View {
             .onAppear {
                 store.selectedNoteID = noteID
             }
-        } else if let note = store.binding(for: noteID) {
-            editorDetail(note: note, selectedNoteID: noteID)
+        } else if store.activeNoteIDs.contains(noteID) {
+            NoteEditorDetail(store: store, noteID: noteID)
                 .navigationTitle("")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar { contentToolbar }
@@ -284,40 +265,6 @@ struct ContentView: View {
         }
     }
     #endif
-
-    @ViewBuilder
-    private func editorDetail(note: Binding<CheatSheetNote>, selectedNoteID: CheatSheetNote.ID) -> some View {
-        #if os(iOS)
-        GeometryReader { geometry in
-            editorContent(
-                note: note,
-                selectedNoteID: selectedNoteID,
-                hasRoomForHint: geometry.size.height >= widgetHintMinimumHeight
-            )
-        }
-        #else
-        editorContent(note: note, selectedNoteID: selectedNoteID, hasRoomForHint: true)
-        #endif
-    }
-
-    private func editorContent(
-        note: Binding<CheatSheetNote>,
-        selectedNoteID: CheatSheetNote.ID,
-        hasRoomForHint: Bool
-    ) -> some View {
-        VStack(alignment: .leading, spacing: AppDesign.panelSpacing) {
-            if showWidgetHints, !note.wrappedValue.isPinned, hasRoomForHint {
-                widgetSetupHint {
-                    store.setPinned(selectedNoteID)
-                }
-            }
-
-            EditorView(note: note) {
-                store.setPinned(selectedNoteID)
-            }
-        }
-        .padding(AppDesign.contentPadding)
-    }
 
     private func createNote() {
         showNotes(createNoteIfNeeded: false)
@@ -338,48 +285,6 @@ struct ContentView: View {
         store.leaveTrash(createNoteIfNeeded: createNoteIfNeeded)
         compactPath.removeAll()
     }
-
-    private func widgetSetupHint(pinAction: @escaping () -> Void) -> some View {
-        WidgetSetupHintView {
-            pinAction()
-        } hideAction: {
-            showWidgetHints = false
-        }
-    }
-
-    #if os(iOS)
-    private func retryPersistence() {
-        store.retry()
-        if store.isPersistenceSuspended {
-            Task { @MainActor in
-                isPresentingPersistenceAlert = true
-            }
-        }
-    }
-
-    private var persistenceAlertTitle: String {
-        store.isPersistenceSuspended
-            ? String(localized: "persistence.title.loadFailed", defaultValue: "Notes could not be opened")
-            : String(localized: "persistence.title.saveFailed", defaultValue: "Changes are not being saved")
-    }
-
-    private var persistenceAlertMessage: String {
-        switch store.persistenceStatus {
-        case let .loadFailed(message):
-            String(
-                localized: "persistence.loadFailed.retryable",
-                defaultValue: "\(message) Editing is paused so your stored notes are not overwritten."
-            )
-        case let .saveFailed(message):
-            String(
-                localized: "persistence.saveFailed.suffix",
-                defaultValue: "\(message) Recent edits are only in memory."
-            )
-        case .ready, .saving, .saved:
-            ""
-        }
-    }
-    #endif
 }
 
 private struct ContentToolbar: ToolbarContent {
@@ -473,63 +378,6 @@ private struct TrashEmptyStateView: View {
         .foregroundStyle(.secondary)
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-    }
-}
-
-private struct WidgetSetupHintView: View {
-    let pinAction: () -> Void
-    let hideAction: () -> Void
-
-    var body: some View {
-        ViewThatFits(in: .horizontal) {
-            horizontalLayout
-            verticalLayout
-        }
-        .padding(AppDesign.panelPadding)
-        .background(.regularMaterial, in: .rect(cornerRadius: AppDesign.controlCornerRadius))
-        .accessibilityElement(children: .contain)
-    }
-
-    private var horizontalLayout: some View {
-        HStack(spacing: 12) {
-            title
-
-            message
-
-            Spacer()
-
-            actions
-        }
-    }
-
-    private var verticalLayout: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            title
-            message
-            actions
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private var title: some View {
-        Label("Ready for the widget", systemImage: "pin")
-            .font(.headline)
-    }
-
-    private var message: some View {
-        Text("Pin this note to keep it available in your widget.")
-            .font(.subheadline)
-            .foregroundStyle(.secondary)
-            .fixedSize(horizontal: false, vertical: true)
-    }
-
-    private var actions: some View {
-        HStack(spacing: 8) {
-            Button("Hide", action: hideAction)
-
-            Button("Pin", systemImage: "pin", action: pinAction)
-                .glassCompatibleButtonStyle(prominent: true)
-        }
     }
 }
 
