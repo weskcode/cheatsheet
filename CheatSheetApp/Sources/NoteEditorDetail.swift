@@ -40,6 +40,9 @@ struct NoteEditorDetail: View {
                 store.setPinned(noteID)
             }
         }
+        // Without a minimum width, the Mac window sizes itself for the hint at
+        // zero width, where its wrapped text needs about 770 points of height.
+        .frame(minWidth: AppDesign.editorMinimumWidthForCurrentPlatform)
         .padding(AppDesign.contentPadding)
     }
 }
