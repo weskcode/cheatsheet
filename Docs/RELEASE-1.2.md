@@ -93,8 +93,8 @@ starting.
    Content Rights per [`app-store-release-kit-1.2.md`](app-store-release-kit-1.2.md#1-app-information-one-time-or-confirm-unchanged).
 2. The version page: paste in Name, Subtitle, Description, Keywords,
    Promotional Text, What's New, Support/Privacy URLs from the same file.
-3. Upload the iPhone and Mac screenshots from `AppStoreScreenshots/final/` in
-   filename order.
+3. Upload the iPhone, iPad and Mac screenshots from `AppStoreScreenshots/final/`
+   in filename order.
 4. Select the build you just validated in TestFlight.
 5. Paste the Review Notes block from the release kit.
 6. Resolve any remaining open items flagged in the release kit before

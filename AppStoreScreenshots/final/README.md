@@ -39,7 +39,8 @@ Raw captures live in `AppStoreScreenshots/raw/`, which Git ignores.
   in memory only.
 - Mac desktop widget: the widget reads the App Group, so launch the Debug app
   normally (no arguments), create and pin the demo note "Git Rescue", add the
-  Large widget to the desktop, and capture it. Delete the demo note afterwards.
+  Large widget to the desktop, and capture it. Delete the demo note afterwards,
+  then pin your previous widget note again if you had one.
   Save every Mac file in `raw/mac/` under the names in `storyboard.tsv`.
 
 ## Render
