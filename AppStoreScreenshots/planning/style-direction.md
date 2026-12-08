@@ -1,6 +1,10 @@
 # CheatSheet: Approved Screenshot Style Direction
 
-**Decision:** Brand Gradient backdrop, eyebrow + headline caption, full-bleed
+**Current direction:** "Continuous", chosen 2026-12-08 and described in the
+last section of this file. Render it with `templates/render_continuous.py` and
+`templates/render_banners.py`. The sections before it are historical.
+
+**Historical decision (2026-08-30):** Brand Gradient backdrop, eyebrow + headline caption, full-bleed
 canvas with the device cropped at the bottom edge. Approved 2026-08-30 in two
 passes:
 1. Backdrop/palette choice, 3-option comp
@@ -13,10 +17,8 @@ passes:
    never overlapping, approved as "eyebrow + headline"
    (`cheatsheet-screenshot-style-v2.html`).
 
-Do not re-litigate this choice in later work on this feature, extend it.
-The working, reproducible implementation is
-`AppStoreScreenshots/templates/compose_screenshot.py`: use it, don't
-re-derive the layout by hand.
+This gradient direction was replaced on 2026-12-08. `compose_screenshot.py`
+still implements it for reference.
 
 ## System
 

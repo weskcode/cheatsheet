@@ -14,7 +14,7 @@ The next Mac release is 1.2.1. Both use manual release.
 | [`app-store-localization-es.md`](app-store-localization-es.md) | The same fields in Spanish (Mexico) |
 | [`testflight-1.2-what-to-test.md`](testflight-1.2-what-to-test.md) | The TestFlight "What to Test" tester message (full + short versions) |
 | [`press-kit-1.2.md`](press-kit-1.2.md) | Fact sheet, journalist pitch email, Product Hunt copy, Apple editorial nomination text, social launch posts |
-| [`../AppStoreScreenshots/final/`](../AppStoreScreenshots/final/README.md) | 15 store screenshots: 6 iPhone (1320×2868), 3 iPad (2064×2752) and 6 Mac (2880×1800) |
+| [`../AppStoreScreenshots/final/`](../AppStoreScreenshots/final/README.md) | 18 store screenshots: 6 iPhone (1320×2868), 6 iPad (2064×2752) and 6 Mac (2880×1800), plus banners |
 
 ## Historical test pass: 1.2 / build 14
 

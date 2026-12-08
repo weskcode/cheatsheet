@@ -77,7 +77,7 @@ Written with the humanizer rules. Every claim is checked against the code.
 Earlier drafts claimed an iOS menu bar widget and that nothing ever leaves the
 device; both were removed.
 
-iOS (930/4,000 characters):
+iOS (967/4,000 characters):
 
 ```
 CheatSheet is for the short notes you look up over and over: git commands, a release checklist, keyboard shortcuts, the flags you always forget.
@@ -86,14 +86,14 @@ Pin one note and it appears in a Home Screen widget, in small, medium, or large.
 
 Notes are plain text. Start a line with # for a heading or - [ ] for a checklist item, and the widget shows it formatted. Mark an item done with - [x].
 
-Each note gets one of ten colors and one of four fonts (Mono, System, Rounded, or Serif), and you can choose from three text sizes. Search checks titles and note text as you type. On iPad, the note list and the editor sit side by side.
+Each note gets one of ten colors and one of four fonts (Mono, System, Rounded, or Serif). One text size setting, with three sizes, applies to every note and the widget. Search checks titles and note text as you type. On iPad, the note list and the editor sit side by side.
 
 Deleted notes stay in Trash for 30 days, so you can bring back one you removed by mistake.
 
 There's no account. Notes are stored on your device and the app works offline. CheatSheet is open source under the MIT license and is available in English and Spanish.
 ```
 
-Mac 1.2.1 (935/4,000 characters):
+Mac 1.2.1 (972/4,000 characters):
 
 ```
 CheatSheet is for the short notes you look up over and over: git commands, a release checklist, Xcode shortcuts, the flags you always forget.
@@ -102,7 +102,7 @@ Pin one note to a widget on your desktop or in Notification Center, in small, me
 
 Notes are plain text. Start a line with # for a heading or - [ ] for a checklist item, and the widget shows it formatted. Mark an item done with - [x].
 
-Each note gets one of ten colors and one of four fonts (Mono, System, Rounded, or Serif), and you can choose from three text sizes. Search checks titles and note text as you type.
+Each note gets one of ten colors and one of four fonts (Mono, System, Rounded, or Serif). One text size setting, with three sizes, applies to every note and the widget. Search checks titles and note text as you type.
 
 Deleted notes stay in Trash for 30 days, so you can bring back one you removed by mistake.
 
@@ -190,9 +190,8 @@ A later Mac build drops it.
 ## 11. Screenshots
 
 Available in [`AppStoreScreenshots/final/`](../AppStoreScreenshots/final/README.md):
-6 iPhone (1320×2868), 3 iPad (2064×2752), and 6 Mac (2880×1800) images,
-all recaptured on 2026-12-07 except `iphone-01.png`. App Store Connect still has
-the earlier 10 iPhone, 3 iPad, and 3 Mac screenshots. iPhone and iPad uploads
+6 iPhone (1320×2868), 6 iPad (2064×2752), and 6 Mac (2880×1800) images in
+the Continuous direction, captured on 2026-12-07 and 2026-12-08. iPhone and iPad uploads
 go with the iOS 1.2 resubmission; Mac uploads need the new Mac 1.2.1 version.
 
 ## 12. Review notes draft (2,960/4,000 characters)

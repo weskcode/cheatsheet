@@ -2,11 +2,9 @@
 """Render the wide store and web banners in direction C from the same raw
 captures as the screenshots. Output goes to final/banners/."""
 
-from pathlib import Path
-
 from PIL import Image, ImageDraw
 
-from render_continuous import FIELD, INK, LINE, RAW, ROOT, device, font, mac_widget, mask, shadow, window
+from render_continuous import FIELD, INK, LINE, ROOT, device, font, mac_widget, mask, shadow, window
 
 OUT = ROOT / "final" / "banners"
 ICON = ROOT.parent / "Docs" / "Images" / "cheatsheet-app-icon.png"
@@ -18,24 +16,24 @@ def base(w, h, line_ratio=0.56):
     return c
 
 
-def product_scene(c, x, y, scale):
-    win = window("mac/A1-git-rescue.png", int(1900 * scale))
+def product_scene(c, x, y):
+    win = window("mac/A1-git-rescue.png", 1900)
     shadow(c, win, (x, y))
-    wid = mac_widget("mac/B2-widget-large.png", int(760 * scale))
-    shadow(c, wid, (x + win.width - int(wid.width * 0.55), y + int(300 * scale)), opacity=100)
-    phone = device("iphone/home-widget.png", int(820 * scale), "iphone")
-    shadow(c, phone, (x + win.width + int(420 * scale), y - int(120 * scale)))
+    wid = mac_widget("mac/B2-widget-large.png", 760)
+    shadow(c, wid, (x + win.width - int(wid.width * 0.55), y + 300), opacity=100)
+    phone = device("iphone/home-widget.png", 820, "iphone")
+    shadow(c, phone, (x + win.width + 420, y - 120))
 
 
 def header():
     c = base(3840, 1646)
-    product_scene(c, 360, 300, 1.0)
+    product_scene(c, 360, 300)
     return c
 
 
 def featuring():
     c = base(3840, 2160, 0.5)
-    product_scene(c, 360, 420, 1.0)
+    product_scene(c, 360, 420)
     return c
 
 

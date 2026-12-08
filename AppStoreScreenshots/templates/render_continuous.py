@@ -152,6 +152,8 @@ def draw_slide(frame, kind, spec, row):
             panel = panel.resize((int(panel.width * 1.1), int(panel.height * 1.1)), Image.LANCZOS)
             panel.putalpha(mask(panel.size, 30))
             shadow(frame, panel, (W - panel.width - 240, spec["dev_top"] - 40), opacity=100)
+        else:
+            raise ValueError(f"Unknown Mac layout: {layout}")
 
 
 def main():

@@ -14,7 +14,7 @@ struct EditorTextPanel: View {
 
             TextEditor(text: $note.body)
                 .accessibilityIdentifier("note-body-editor")
-                // Notes hold commands, so keep typed text exactly as entered.
+                // Notes hold commands, so skip spelling correction and auto-capitalization.
                 .autocorrectionDisabled()
                 #if os(iOS)
                 .textInputAutocapitalization(.never)

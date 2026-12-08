@@ -33,11 +33,14 @@ Raw captures live in `AppStoreScreenshots/raw/`, which Git ignores.
   demo note "Git Rescue", pin it, add the Large CheatSheet widget at the top of
   the Home Screen, and save `raw/iphone/home-widget.png` or
   `raw/ipad/home-widget.png`.
-- Mac: capture the Debug app window at about 1100 × 720 points with
-  `-cheatsheet-ui-testing -cheatsheet-skip-onboarding
-  -cheatsheet-seed-screenshot-demo -showWidgetHints NO`, and capture the live
-  desktop widget and menu bar panel, into `raw/mac/` with the names in
-  `storyboard.tsv`.
+- Mac app window and menu bar panel: capture the Debug app at about
+  1100 × 720 points with `-cheatsheet-ui-testing -cheatsheet-skip-onboarding
+  -cheatsheet-seed-screenshot-demo -showWidgetHints NO`. These demo notes live
+  in memory only.
+- Mac desktop widget: the widget reads the App Group, so launch the Debug app
+  normally (no arguments), create and pin the demo note "Git Rescue", add the
+  Large widget to the desktop, and capture it. Delete the demo note afterwards.
+  Save every Mac file in `raw/mac/` under the names in `storyboard.tsv`.
 
 ## Render
 
