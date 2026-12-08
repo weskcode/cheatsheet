@@ -271,9 +271,8 @@ public enum CheatSheetFontSize: String, CaseIterable, Identifiable, Codable, Sen
 
 public extension Color {
     init(hex: String) {
-        let scanner = Scanner(string: CheatSheetPalette.normalizedHex(hex))
-        var value: UInt64 = 0
-        scanner.scanHexInt64(&value)
+        // `normalizedHex` always returns six hex digits.
+        let value = UInt64(CheatSheetPalette.normalizedHex(hex), radix: 16) ?? 0
 
         let red = Double((value >> 16) & 0xFF) / 255.0
         let green = Double((value >> 8) & 0xFF) / 255.0

@@ -324,6 +324,7 @@ struct NoteRepositoryTests {
         var edited = note
 
         switch field {
+        case .id: edited.id = UUID()
         case .title: edited.title = "Changed"
         case .body: edited.body = "- changed"
         case .tintHex: edited.tintHex = CheatSheetPalette.rose.rawValue
@@ -387,6 +388,21 @@ struct NoteRepositoryTests {
         #expect(writesAfterFirstSave > 0)
         #expect(defaults.writeCount == writesAfterFirstSave)
         #expect(try sut.loadNote() == note)
+    }
+
+    @Test func emptyWidgetSnapshotIsNotRemovedRepeatedly() throws {
+        let suite = "CheatSheetTests-\(UUID().uuidString)"
+        let defaults = try #require(WriteCountingDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let sut = WidgetNoteSnapshotRepository(defaults: defaults)
+        try sut.saveNote(CheatSheetNote(title: "Widget", body: "- widget", updatedAt: Date(timeIntervalSince1970: 15)))
+
+        try sut.saveNote(nil)
+        let writesAfterFirstClear = defaults.writeCount
+        try sut.saveNote(nil)
+
+        #expect(try sut.loadNote() == nil)
+        #expect(defaults.writeCount == writesAfterFirstClear)
     }
 
     @Test func storeInitializedFlagIsWrittenOnce() throws {
@@ -510,20 +526,31 @@ private final class SpyLegacyRepository: CheatSheetNoteRepository, @unchecked Se
 }
 
 private final class WriteCountingDefaults: UserDefaults {
-    private(set) var writeCount = 0
+    private let lock = NSLock()
+    private var writes = 0
+
+    var writeCount: Int {
+        lock.withLock { writes }
+    }
 
     override func set(_ value: Any?, forKey defaultName: String) {
-        writeCount += 1
+        lock.withLock { writes += 1 }
         super.set(value, forKey: defaultName)
     }
 
     override func set(_ value: Bool, forKey defaultName: String) {
-        writeCount += 1
+        lock.withLock { writes += 1 }
         super.set(value, forKey: defaultName)
+    }
+
+    override func removeObject(forKey defaultName: String) {
+        lock.withLock { writes += 1 }
+        super.removeObject(forKey: defaultName)
     }
 }
 
 enum PersistedNoteField: CaseIterable, Sendable {
+    case id
     case title
     case body
     case tintHex

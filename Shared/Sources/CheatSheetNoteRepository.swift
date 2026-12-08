@@ -133,7 +133,9 @@ public struct WidgetNoteSnapshotRepository: @unchecked Sendable {
 
     public func saveNote(_ note: CheatSheetNote?) throws {
         guard let note else {
-            defaults.removeObject(forKey: noteKey)
+            if defaults.object(forKey: noteKey) != nil {
+                defaults.removeObject(forKey: noteKey)
+            }
             return
         }
 

@@ -83,6 +83,9 @@ public extension String {
         return String(localized: "note.previewEmpty", defaultValue: "Empty note")
     }
 
+    private static let completedTaskMarkers = ["- [x] ", "* [x] ", "[x] ", "- [X] ", "* [X] ", "[X] "]
+    private static let openTaskMarkers = ["- [ ] ", "* [ ] ", "[ ] ", "- ", "* "]
+
     var parsedChecklistLine: (text: String, isTask: Bool, isComplete: Bool, isHeading: Bool) {
         var line = trimmingCharacters(in: .whitespacesAndNewlines)
         var isComplete = false
@@ -97,14 +100,12 @@ public extension String {
             line = String(line.drop(while: { $0 == "#" })).trimmingCharacters(in: .whitespaces)
         }
 
-        let markers = ["- [x] ", "* [x] ", "[x] ", "- [X] ", "* [X] ", "[X] "]
-        if let marker = markers.first(where: { line.hasPrefix($0) }) {
+        if let marker = Self.completedTaskMarkers.first(where: { line.hasPrefix($0) }) {
             isComplete = true
             isTask = true
             line.removeFirst(marker.count)
         } else {
-            let openMarkers = ["- [ ] ", "* [ ] ", "[ ] ", "- ", "* "]
-            if let marker = openMarkers.first(where: { line.hasPrefix($0) }) {
+            if let marker = Self.openTaskMarkers.first(where: { line.hasPrefix($0) }) {
                 isTask = true
                 line.removeFirst(marker.count)
             }

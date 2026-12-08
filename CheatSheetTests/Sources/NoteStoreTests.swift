@@ -496,15 +496,73 @@ struct NoteStoreTests {
         let binding = try #require(sut.binding(for: firstID))
         var edited = binding.wrappedValue
         edited.body = "- edited"
+        let contentEditChangedIDs = ObservationFlag()
+        withObservationTracking {
+            _ = sut.activeNoteIDs
+        } onChange: {
+            contentEditChangedIDs.set()
+        }
         binding.wrappedValue = edited
         #expect(sut.activeNoteIDs == [firstID, secondID])
+        #expect(contentEditChangedIDs.value == false)
 
+        let archiveChangedIDs = ObservationFlag()
+        withObservationTracking {
+            _ = sut.activeNoteIDs
+        } onChange: {
+            archiveChangedIDs.set()
+        }
         sut.archiveNote(secondID)
         #expect(sut.activeNoteIDs == [firstID])
+        #expect(archiveChangedIDs.value)
 
         sut.archiveNote(firstID)
         #expect(sut.activeNoteIDs.isEmpty)
         #expect(sut.selectedNoteIsActive == false)
+    }
+
+    @Test func workerDropsSnapshotOlderThanOneAlreadyStarted() async throws {
+        let repository = SpyNoteRepository(loadedNotes: [])
+        let worker = NotePersistenceWorker(repository: repository)
+        let older = [Self.sampleNote(title: "Older")]
+        let newer = [Self.sampleNote(title: "Newer")]
+
+        try await worker.save(newer, generation: 2)
+        try await worker.save(older, generation: 1)
+
+        #expect(repository.savedNotes == [newer])
+    }
+
+    @Test func unchangedBindingWriteIsNotAnEdit() async throws {
+        let noteID = try #require(UUID(uuidString: "00000000-0000-0000-0000-000000000a21"))
+        let repository = SpyNoteRepository(loadedNotes: [Self.sampleNote(id: noteID, title: "Same")])
+        let sut = NoteStore(repository: repository, reloadWidgetTimelines: {}, now: { Date(timeIntervalSince1970: 99) })
+        let binding = try #require(sut.binding(for: noteID))
+
+        binding.wrappedValue = binding.wrappedValue
+        await sut.flushPendingChanges()
+
+        #expect(sut.notes.first?.updatedAt == Date(timeIntervalSince1970: 1))
+        #expect(repository.savedNotes.isEmpty)
+    }
+
+    @Test func pinningTheOnlyPinnedNoteAgainDoesNotSave() async throws {
+        let pinnedID = try #require(UUID(uuidString: "00000000-0000-0000-0000-000000000a31"))
+        let otherID = try #require(UUID(uuidString: "00000000-0000-0000-0000-000000000a32"))
+        let repository = SpyNoteRepository(
+            loadedNotes: [
+                Self.sampleNote(id: pinnedID, title: "Pinned", isPinned: true),
+                Self.sampleNote(id: otherID, title: "Other")
+            ]
+        )
+        let sut = NoteStore(repository: repository, reloadWidgetTimelines: {})
+        sut.selectedNoteID = otherID
+
+        sut.setPinned(pinnedID)
+        await sut.flushPendingChanges()
+
+        #expect(sut.selectedNoteID == pinnedID)
+        #expect(repository.savedNotes.isEmpty)
     }
 
     @Test func filtersLargeNoteCollectionDeterministically() {

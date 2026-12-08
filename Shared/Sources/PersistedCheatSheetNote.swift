@@ -38,7 +38,8 @@ final class PersistedCheatSheetNote {
     }
 
     func matches(_ note: CheatSheetNote, sortIndex: Int) -> Bool {
-        title == note.title
+        id == note.id
+            && title == note.title
             && body == note.body
             && tintHex == note.tintHex
             && fontStyleRawValue == note.fontStyleRawValue

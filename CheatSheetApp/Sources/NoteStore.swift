@@ -145,6 +145,8 @@ final class NoteStore {
         } set: { updatedNote in
             guard let index = self.notes.firstIndex(where: { $0.id == id }) else { return }
             let previousNote = self.notes[index]
+            // SwiftUI can write a binding without changing it; that is not an edit.
+            guard updatedNote != previousNote else { return }
             var note = updatedNote
             note.updatedAt = self.now()
             self.isApplyingContentEdit = true
@@ -199,17 +201,21 @@ final class NoteStore {
     func archiveNote(_ noteID: CheatSheetNote.ID) {
         guard let index = notes.firstIndex(where: { $0.id == noteID && !$0.isArchived }) else { return }
         let archiveDate = now()
-        notes[index].archivedAt = archiveDate
-        notes[index].isPinned = false
-        notes[index].updatedAt = archiveDate
+        var note = notes[index]
+        note.archivedAt = archiveDate
+        note.isPinned = false
+        note.updatedAt = archiveDate
+        notes[index] = note
         selectedNoteID = activeNotes.first?.id ?? noteID
         persistImmediately()
     }
 
     func restoreArchivedNote(_ noteID: CheatSheetNote.ID) {
         guard let index = notes.firstIndex(where: { $0.id == noteID && $0.isArchived }) else { return }
-        notes[index].archivedAt = nil
-        notes[index].updatedAt = now()
+        var note = notes[index]
+        note.archivedAt = nil
+        note.updatedAt = now()
+        notes[index] = note
         selectedNoteID = noteID
         persistImmediately()
     }
@@ -243,6 +249,10 @@ final class NoteStore {
     }
 
     func setPinned(_ noteID: CheatSheetNote.ID) {
+        if notes.allSatisfy({ $0.isPinned == ($0.id == noteID && !$0.isArchived) }) {
+            selectedNoteID = noteID
+            return
+        }
         let isNewPin = notes.first(where: { $0.id == noteID })?.isPinned == false
         notes = notes.map { note in
             var copy = note
@@ -265,11 +275,11 @@ final class NoteStore {
 
     private func recordPinForReviewPrompt() {
         let defaults = UserDefaults.standard
+        guard !defaults.bool(forKey: "hasRequestedReviewAfterPinning") else { return }
         let pinCount = defaults.integer(forKey: "pinNoteCount") + 1
         defaults.set(pinCount, forKey: "pinNoteCount")
 
-        guard pinCount >= Self.reviewPromptPinThreshold,
-              !defaults.bool(forKey: "hasRequestedReviewAfterPinning") else { return }
+        guard pinCount >= Self.reviewPromptPinThreshold else { return }
         defaults.set(true, forKey: "hasRequestedReviewAfterPinning")
         shouldRequestReview = true
     }
@@ -350,7 +360,7 @@ final class NoteStore {
                     try await Task.sleep(for: delay)
                 }
 
-                try await persistenceWorker.save(snapshot)
+                try await persistenceWorker.save(snapshot, generation: generation)
                 self?.handleSaveSuccess(for: snapshot, generation: generation)
             } catch is CancellationError {
                 return
@@ -365,7 +375,7 @@ final class NoteStore {
         let generation = beginSave()
 
         do {
-            try await persistenceWorker.save(snapshot)
+            try await persistenceWorker.save(snapshot, generation: generation)
             handleSaveSuccess(for: snapshot, generation: generation)
         } catch {
             handleSaveFailure(error, generation: generation)
@@ -450,7 +460,11 @@ final class NoteStore {
 
     @discardableResult
     private func purgeExpiredArchivedNotes() -> Bool {
-        let retainedNotes = Self.removingExpiredArchivedNotes(from: notes, now: now())
+        let currentDate = now()
+        // `archivedNotes` is sorted newest first, so its last note is the oldest.
+        let cutoff = currentDate.addingTimeInterval(-NoteTrashPolicy.retentionInterval)
+        guard let oldestArchiveDate = archivedNotes.last?.archivedAt, oldestArchiveDate <= cutoff else { return false }
+        let retainedNotes = Self.removingExpiredArchivedNotes(from: notes, now: currentDate)
         guard retainedNotes.count != notes.count else { return false }
         notes = retainedNotes
         return true
@@ -472,15 +486,20 @@ final class NoteStore {
     }
 }
 
-private actor NotePersistenceWorker {
+actor NotePersistenceWorker {
     private let repository: any CheatSheetNoteRepository
+    private var newestStartedGeneration = 0
 
     init(repository: any CheatSheetNoteRepository) {
         self.repository = repository
     }
 
-    func save(_ notes: [CheatSheetNote]) throws {
+    /// Writes `notes` unless a newer save already started. Actors do not run
+    /// calls in arrival order, so an older snapshot must never overwrite a newer one.
+    func save(_ notes: [CheatSheetNote], generation: Int) throws {
         try Task.checkCancellation()
+        guard generation > newestStartedGeneration else { return }
+        newestStartedGeneration = generation
         try repository.saveNotes(notes)
     }
 }
