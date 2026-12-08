@@ -568,6 +568,28 @@ struct NoteStoreTests {
         #expect(repository.savedNotes.isEmpty)
     }
 
+    @Test func reencodedTextIsSavedEvenThoughItComparesEqual() async throws {
+        let noteID = try #require(UUID(uuidString: "00000000-0000-0000-0000-000000000a51"))
+        let precomposed = CheatSheetNote(
+            id: noteID,
+            title: "Caf\u{E9}",
+            body: "- caf\u{E9}",
+            updatedAt: Date(timeIntervalSince1970: 1)
+        )
+        let repository = SpyNoteRepository(loadedNotes: [precomposed])
+        let sut = NoteStore(repository: repository, reloadWidgetTimelines: {})
+        let binding = try #require(sut.binding(for: noteID))
+        var decomposed = binding.wrappedValue
+        decomposed.body = "- cafe\u{301}"
+        #expect(decomposed.body == precomposed.body)
+
+        binding.wrappedValue = decomposed
+        await sut.flushPendingChanges()
+
+        let savedBody = try #require(repository.savedNotes.last?.first?.body)
+        #expect(Array(savedBody.utf8) == Array("- cafe\u{301}".utf8))
+    }
+
     @Test func pinningTheOnlyPinnedNoteAgainDoesNotSave() async throws {
         let pinnedID = try #require(UUID(uuidString: "00000000-0000-0000-0000-000000000a31"))
         let otherID = try #require(UUID(uuidString: "00000000-0000-0000-0000-000000000a32"))

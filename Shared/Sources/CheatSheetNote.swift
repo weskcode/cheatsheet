@@ -108,6 +108,15 @@ public struct CheatSheetNote: Codable, Identifiable, Equatable, Sendable {
     public var isArchived: Bool {
         archivedAt != nil
     }
+
+    /// Like `==`, but text must match byte for byte. `String ==` treats
+    /// different Unicode encodings of the same characters as equal, and a
+    /// change between them must still be saved.
+    public func isIdentical(to other: CheatSheetNote) -> Bool {
+        self == other
+            && title.utf8.elementsEqual(other.title.utf8)
+            && body.utf8.elementsEqual(other.body.utf8)
+    }
 }
 
 public extension CheatSheetNote {

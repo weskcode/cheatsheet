@@ -307,9 +307,16 @@ struct NoteRepositoryTests {
         var edited = note
         edited.body = "- changed"
 
+        var reencoded = note
+        reencoded.body = "- caf\u{E9}"
+        let precomposed = PersistedCheatSheetNote(note: reencoded, sortIndex: 2)
+        var decomposed = reencoded
+        decomposed.body = "- cafe\u{301}"
+
         #expect(persisted.matches(note, sortIndex: 2))
         #expect(persisted.matches(note, sortIndex: 3) == false)
         #expect(persisted.matches(edited, sortIndex: 2) == false)
+        #expect(precomposed.matches(decomposed, sortIndex: 2) == false)
     }
 
     @Test(arguments: PersistedNoteField.allCases)

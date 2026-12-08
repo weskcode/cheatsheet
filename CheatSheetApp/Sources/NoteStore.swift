@@ -146,7 +146,7 @@ final class NoteStore {
             guard let index = self.notes.firstIndex(where: { $0.id == id }) else { return }
             let previousNote = self.notes[index]
             // SwiftUI can write a binding without changing it; that is not an edit.
-            guard updatedNote != previousNote else { return }
+            guard !updatedNote.isIdentical(to: previousNote) else { return }
             var note = updatedNote
             note.updatedAt = self.now()
             self.isApplyingContentEdit = true
