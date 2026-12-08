@@ -442,6 +442,28 @@ struct NoteStoreTests {
         #expect(repository.savedNotes.last?.map(\.id) == [activeID])
     }
 
+    @Test func flushPurgesOldestTrashNoteWhenNewerTrashNotesRemain() async throws {
+        let activeID = try #require(UUID(uuidString: "00000000-0000-0000-0000-000000000a41"))
+        let oldestID = try #require(UUID(uuidString: "00000000-0000-0000-0000-000000000a42"))
+        let newerID = try #require(UUID(uuidString: "00000000-0000-0000-0000-000000000a43"))
+        let launchDate = Date(timeIntervalSince1970: 60 * 24 * 60 * 60)
+        let clock = TestClock(now: launchDate)
+        let repository = SpyNoteRepository(
+            loadedNotes: [
+                Self.sampleNote(id: oldestID, title: "Oldest", archivedAt: launchDate.addingTimeInterval(-29 * 24 * 60 * 60)),
+                Self.sampleNote(id: activeID, title: "Active"),
+                Self.sampleNote(id: newerID, title: "Newer", archivedAt: launchDate.addingTimeInterval(-1 * 24 * 60 * 60))
+            ]
+        )
+        let sut = NoteStore(repository: repository, reloadWidgetTimelines: {}, now: { clock.now })
+
+        clock.now = launchDate.addingTimeInterval(2 * 24 * 60 * 60)
+        await sut.flushPendingChanges()
+
+        #expect(sut.notes.map(\.id) == [activeID, newerID])
+        #expect(repository.savedNotes.last?.map(\.id) == [activeID, newerID])
+    }
+
     @Test func flushRetriesFailedSave() async {
         let repository = SpyNoteRepository(
             loadedNotes: [Self.sampleNote(title: "Existing")],
