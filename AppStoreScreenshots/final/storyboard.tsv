@@ -1,18 +1,18 @@
 device	order	source	caption	zoom
 iphone	01	iphone/home-widget.png	Your cheat sheet,\non the Home Screen	81,247,1074,708
 iphone	02	iphone/M1-library.png	Short notes you\nlook up every day	
-iphone	03	iphone/M3-checklist.png	Plain text,\nformatted for you	
-iphone	04	iphone/M4-font-menu.png	Color, font and\nsize per note	
+iphone	03	iphone/M3-checklist.png	Write checklists\nin plain text	
+iphone	04	iphone/M4-font-menu.png	Pick a color and\nfont for each note	
 iphone	05	iphone/M5-search.png	Find any note\nas you type	
 iphone	06	iphone/M7-trash-detail.png	Deleted notes\nwait 30 days	
 ipad	01	ipad/M2-note-open.png	Your notes and the\neditor, side by side	1.4,left
-ipad	02	ipad/M3-checklist.png	Plain text,\nformatted for you	1.4,left
-ipad	03	ipad/M4-font-menu.png	Color, font and\nsize per note	1.4,right
+ipad	02	ipad/M3-checklist.png	Write checklists\nin plain text	1.4,left
+ipad	03	ipad/M4-font-menu.png	Pick a color and\nfont for each note	1.4,right
 ipad	04	ipad/M5-search.png	Find any note\nas you type	1.4,left
 ipad	05	ipad/M7-trash-detail.png	Deleted notes\nwait 30 days	1.4,left
 mac	01	widget:mac/A1-git-rescue.png+mac/B2-widget-large.png	Your cheat sheet,\non the desktop	
 mac	02	menubar:mac/A2-checklist.png+mac/A6-menubar.png	Quick notes from\nthe menu bar	
-mac	03	window:mac/A2-checklist.png	Plain text,\nformatted for you	
-mac	04	window:mac/A3-style.png	Color, font and\nsize per note	
+mac	03	window:mac/A2-checklist.png	Write checklists\nin plain text	
+mac	04	window:mac/A3-style.png	Pick a color and\nfont for each note	
 mac	05	window:mac/A4-search.png	Find any note\nas you type	
 mac	06	window:mac/A5-trash.png	Deleted notes\nwait 30 days	
