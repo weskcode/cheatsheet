@@ -71,3 +71,20 @@ captioned twin: same backdrop/device/screen captures,
 eyebrow + headline text translated, per
 `Docs/app-store-localization-es.md`'s recommendation to target Spanish
 (Mexico) only.
+
+## All store art, direction C "Continuous" (decided 2026-12-08)
+
+Wes chose direction C over "Note colors" (flat palette fields) and "Mono sheet"
+(near-black with SF Mono lines). It replaces the dark-gradient look for every
+store image: iPhone, iPad and Mac screenshots, the search card, the product page
+header, featuring artwork and the website banner.
+
+- Background `#EEF1F5`, captions SF Pro Bold in `#141923`, centered, two lines.
+- One indigo `#5D6BFF` line runs through every slide at the same height, with a
+  dot on each slide boundary, so the first three images read as one strip.
+- Large upright devices. Slide 1 lifts an enlarged copy of the real widget out
+  over the device so it reads at search-result size.
+- Storyboard (approved): widget, note list (Mac: menu bar), plain-text
+  formatting, Style, search, Trash.
+- Never: gradient text, glow, sparkles, angled or scattered devices, invented
+  reviews, numbers or awards.
