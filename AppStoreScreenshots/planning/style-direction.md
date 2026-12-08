@@ -1,6 +1,10 @@
 # CheatSheet: Approved Screenshot Style Direction
 
-**Decision:** Brand Gradient backdrop, eyebrow + headline caption, full-bleed
+**Current direction:** "Continuous", chosen 2026-12-08 and described in the
+last section of this file. Render it with `templates/render_continuous.py` and
+`templates/render_banners.py`. The sections before it are historical.
+
+**Historical decision (2026-08-30):** Brand Gradient backdrop, eyebrow + headline caption, full-bleed
 canvas with the device cropped at the bottom edge. Approved 2026-08-30 in two
 passes:
 1. Backdrop/palette choice, 3-option comp
@@ -13,10 +17,8 @@ passes:
    never overlapping, approved as "eyebrow + headline"
    (`cheatsheet-screenshot-style-v2.html`).
 
-Do not re-litigate this choice in later work on this feature, extend it.
-The working, reproducible implementation is
-`AppStoreScreenshots/templates/compose_screenshot.py`: use it, don't
-re-derive the layout by hand.
+This gradient direction was replaced on 2026-12-08. `compose_screenshot.py`
+still implements it for reference.
 
 ## System
 
@@ -61,8 +63,8 @@ direction and a zoomed eyebrow-and-headline direction. Six images, one feature
 each, on the brand gradient with the centered caption used by the iPhone set.
 The app window is captured at about 1100 x 720 points so its text stays readable
 at store size. The desktop widget and menu bar panel are live captures placed
-beside the window, never mocked. `templates/render_mac.py` renders the set from
-`raw/mac/` using the `layout+source` entries in `final/captions.tsv`.
+beside the window, never mocked. Direction C below replaced this look on
+2026-12-08.
 
 ## Localization
 
@@ -71,3 +73,20 @@ captioned twin: same backdrop/device/screen captures,
 eyebrow + headline text translated, per
 `Docs/app-store-localization-es.md`'s recommendation to target Spanish
 (Mexico) only.
+
+## All store art, direction C "Continuous" (decided 2026-12-08)
+
+Wes chose direction C over "Note colors" (flat palette fields) and "Mono sheet"
+(near-black with SF Mono lines). It replaces the dark-gradient look for every
+store image: iPhone, iPad and Mac screenshots, the search card, the product page
+header, featuring artwork and the website banner.
+
+- Background `#EEF1F5`, captions SF Pro Bold in `#141923`, centered, two lines.
+- One indigo `#5D6BFF` line runs through every slide at the same height, with a
+  dot on each slide boundary, so the first three images read as one strip.
+- Large upright devices. Slide 1 lifts an enlarged copy of the real widget out
+  over the device so it reads at search-result size.
+- Storyboard (approved): widget, note list (Mac: menu bar), plain-text
+  formatting, Style, search, Trash.
+- Never: gradient text, glow, sparkles, angled or scattered devices, invented
+  reviews, numbers or awards.

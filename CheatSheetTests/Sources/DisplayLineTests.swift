@@ -105,7 +105,8 @@ struct DisplayLineTests {
     }
 
     @Test func linesBelowTitleHandleUntitledAndTitleOnlyNotes() {
-        let untitled = CheatSheetNote(title: "  ", body: "# Untitled Note\n- Item")
+        let untitledTitle = CheatSheetNote(title: "  ", body: "").displayTitle
+        let untitled = CheatSheetNote(title: "  ", body: "# \(untitledTitle)\n- Item")
         let titleOnly = CheatSheetNote(title: "Release", body: "# Release")
 
         #expect(untitled.displayLinesBelowTitle.map(\.text) == ["Item"])

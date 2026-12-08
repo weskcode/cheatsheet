@@ -59,10 +59,10 @@ the name lacks, so keywords need not repeat them.
 
 Editable any time without a new build or review.
 
-iOS (159/170 characters):
+iOS (162/170 characters):
 
 ```
-Pin the note you keep looking up to your Home Screen: git commands, a release checklist, keyboard shortcuts. Notes stay on your device, and there's no account.
+Pin the note you keep looking up to your Home Screen: git commands, a release checklist, or keyboard shortcuts. Notes stay on your device, and there's no account.
 ```
 
 Mac (127/170 characters). This can change on the live Mac 1.2 version now:
@@ -77,32 +77,32 @@ Written with the humanizer rules. Every claim is checked against the code.
 Earlier drafts claimed an iOS menu bar widget and that nothing ever leaves the
 device; both were removed.
 
-iOS (943/4,000 characters):
+iOS (967/4,000 characters):
 
 ```
 CheatSheet is for the short notes you look up over and over: git commands, a release checklist, keyboard shortcuts, the flags you always forget.
 
 Pin one note and it appears in a Home Screen widget, in small, medium, or large. When you edit the note, the widget updates to match.
 
-Notes are plain text. Start a line with # for a heading, - for a bullet, or - [ ] for a checklist item, and previews and the widget show it formatted. Mark an item done with - [x].
+Notes are plain text. Start a line with # for a heading or - [ ] for a checklist item, and the widget shows it formatted. Mark an item done with - [x].
 
-Each note gets one of ten colors, one of four fonts (Mono, System, Rounded, or Serif), and one of three text sizes. Search checks titles and note text as you type. On iPad, the note list and the editor sit side by side.
+Each note gets one of ten colors and one of four fonts (Mono, System, Rounded, or Serif). One text size setting, with three sizes, applies to every note and the widget. Search checks titles and note text as you type. On iPad, the note list and the editor sit side by side.
 
 Deleted notes stay in Trash for 30 days, so you can bring back one you removed by mistake.
 
 There's no account. Notes are stored on your device and the app works offline. CheatSheet is open source under the MIT license and is available in English and Spanish.
 ```
 
-Mac 1.2.1 (942/4,000 characters):
+Mac 1.2.1 (972/4,000 characters):
 
 ```
 CheatSheet is for the short notes you look up over and over: git commands, a release checklist, Xcode shortcuts, the flags you always forget.
 
-Pin one note to a widget on your desktop or in Notification Center, in small, medium, or large. The menu bar icon opens your pinned note, your five most recent notes, and a field for a new note.
+Pin one note to a widget on your desktop or in Notification Center, in small, medium, or large. The menu bar icon opens a field for a new note and up to five recent notes, with your pinned note first.
 
-Notes are plain text. Start a line with # for a heading, - for a bullet, or - [ ] for a checklist item, and previews and the widget show it formatted. Mark an item done with - [x].
+Notes are plain text. Start a line with # for a heading or - [ ] for a checklist item, and the widget shows it formatted. Mark an item done with - [x].
 
-Each note gets one of ten colors, one of four fonts (Mono, System, Rounded, or Serif), and one of three text sizes. Search checks titles and note text as you type.
+Each note gets one of ten colors and one of four fonts (Mono, System, Rounded, or Serif). One text size setting, with three sizes, applies to every note and the widget. Search checks titles and note text as you type.
 
 Deleted notes stay in Trash for 30 days, so you can bring back one you removed by mistake.
 
@@ -117,13 +117,13 @@ separate because the name has them only as one word.
 iOS (98/100 characters):
 
 ```
-cheat,sheet,snippets,git,terminal,shell,code,developer,shortcuts,reference,todo,sticky,home,screen
+cheat,sheet,widget,snippet,git,terminal,shell,code,developer,shortcut,reference,sticky,home,screen
 ```
 
-Mac 1.2.1 (97/100 characters):
+Mac 1.2.1 (96/100 characters):
 
 ```
-cheat,sheet,snippets,git,terminal,shell,code,developer,shortcuts,reference,sticky,menubar,desktop
+cheat,sheet,widget,snippet,git,terminal,code,developer,shortcut,reference,sticky,menubar,desktop
 ```
 
 ## 8. What's New in This Version
@@ -162,7 +162,7 @@ was run in this session; local policy forbids restoring that runtime.
 | Support URL | `https://cheatsheet.apphq.online/` |
 | Marketing URL | `https://cheatsheet.apphq.online/` (branded landing page) |
 | Privacy Policy URL | `https://cheatsheet.apphq.online/privacy` (corrected policy published) |
-| App Review contact email | `weskcode@duck.com` (Wes chose it on 2026-12-07; ASC had `keetchcode@gmail.com`) |
+| App Review contact email | `weskcode@duck.com` (Wes chose it on 2026-12-07) |
 
 The URL table describes iOS and app-level privacy fields. Mac support remains
 `https://github.com/weskcode/cheatsheet/issues` and its marketing URL is empty.
@@ -190,12 +190,11 @@ A later Mac build drops it.
 ## 11. Screenshots
 
 Available in [`AppStoreScreenshots/final/`](../AppStoreScreenshots/final/README.md):
-6 iPhone (1320×2868), 3 iPad (2064×2752), and 6 Mac (2880×1800) images,
-all recaptured on 2026-12-07 except `iphone-01.png`. App Store Connect still has
-the earlier 10 iPhone, 3 iPad, and 3 Mac screenshots. iPhone and iPad uploads
+6 iPhone (1320×2868), 6 iPad (2064×2752), and 6 Mac (2880×1800) images in
+the Continuous direction, captured on 2026-12-07 and 2026-12-08. iPhone and iPad uploads
 go with the iOS 1.2 resubmission; Mac uploads need the new Mac 1.2.1 version.
 
-## 12. Review notes draft (2,963/4,000 characters)
+## 12. Review notes draft (2,960/4,000 characters)
 
 This answers Apple's six requests. Replace the three recording placeholders
 with the verified device, OS version, and TestFlight build before staging it.
@@ -216,7 +215,7 @@ CheatSheet is a personal notes and checklist app for the general public, includi
 3. Setup and main features
 No account, login credentials, sample files, or external hardware are required. Complete onboarding if shown. Open a starter note or tap New Note, then enter a title and text.
 
-Try these lines to see formatting in previews and widgets:
+Try these lines, then pin the note to see them formatted in the widget:
 # Heading
 - Item
 - [ ] Incomplete task
@@ -224,17 +223,17 @@ Try these lines to see formatting in previews and widgets:
 
 Tap Style above the editor to change color, font style, and text size. Search finds notes by title and text. Move a note to Trash, open Show Trash, and restore it. Trash keeps notes for 30 days; permanent deletion is also available.
 
-Open a note and tap the pin control labeled Use in Widget. Add the CheatSheet widget from the Home Screen widget picker on iPhone or iPad. Small, medium, and large widgets show the selected note. Pin another note to change it.
+Open a note and tap the pin button beside Style (its label is Use in Widget). Add the CheatSheet widget from the Home Screen widget picker on iPhone or iPad. Small, medium, and large widgets show the selected note. Pin another note to change it.
 
 Settings includes Show widget setup hint, Show onboarding next launch, and a Privacy Policy link.
 
 Users write private local notes. There are no accounts, public posting, social feeds, subscriptions, or in-app purchases. Registration, login, account deletion, content reporting and blocking, and paid-content flows do not apply.
 
 4. External services and tools
-Core features use only Apple frameworks: SwiftUI, SwiftData, and WidgetKit, with an App Group container shared with the widget. Notes are stored on the device and all note features work offline. The app contains no third-party SDKs and uses no external authentication, payment, analytics, AI, or content service. The Privacy Policy and support links open in Safari: https://cheatsheet.apphq.online/privacy
+Core features use only Apple frameworks: SwiftUI, SwiftData, and WidgetKit, with an App Group container shared with the widget. Notes are stored on the device and all note features work offline. The app contains no third-party SDKs and uses no external authentication, payment, analytics, AI, or content service. The Privacy Policy link in Settings opens in Safari: https://cheatsheet.apphq.online/privacy
 
 5. Regional behavior
-The app functions the same in all regions where it is distributed. The app and widget support English and Spanish, with locale-aware dates and times.
+The app functions the same in all regions where it is distributed. The app and widget support English and Spanish.
 
 6. Regulated services and third-party material
 CheatSheet is a personal productivity tool. It does not operate in a regulated industry and contains no protected third-party material. Users enter their own notes. No credentials or licenses are required.
