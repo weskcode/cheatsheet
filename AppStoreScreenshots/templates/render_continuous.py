@@ -122,7 +122,7 @@ def draw_slide(frame, kind, spec, row):
     W, H = spec["size"]
     caption(frame, W // 2, spec["cap_top"], row["caption"].replace("\\n", "\n"), spec["cap"])
     src = row["source"]
-    if kind == "ipad" and row.get("zoom"):
+    if kind == "ipad" and len(row.get("zoom", "").split(",")) == 2:
         scale, anchor = row["zoom"].split(",")
         dev = device(src, int(spec["dev_w"] * float(scale)), kind)
         x = 120 if anchor == "left" else W - dev.width - 120
@@ -132,7 +132,7 @@ def draw_slide(frame, kind, spec, row):
         shadow(frame, dev, ((W - dev.width) // 2, spec["dev_top"]))
         if row.get("zoom"):
             box = tuple(int(v) for v in row["zoom"].split(","))
-            z = cut(load(src), box, int(W * 0.9))
+            z = cut(load(src), box, int(W * (0.9 if kind == "iphone" else 0.64)))
             shadow(frame, z, ((W - z.width) // 2, spec["dev_top"] + int(spec["dev_w"] * 0.28)), opacity=110, blur=50, dy=30)
     else:
         layout, files = src.split(":")

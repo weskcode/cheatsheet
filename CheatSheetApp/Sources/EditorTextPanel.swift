@@ -14,6 +14,11 @@ struct EditorTextPanel: View {
 
             TextEditor(text: $note.body)
                 .accessibilityIdentifier("note-body-editor")
+                // Notes hold commands, so keep typed text exactly as entered.
+                .autocorrectionDisabled()
+                #if os(iOS)
+                .textInputAutocapitalization(.never)
+                #endif
                 .font(.system(fontSize.bodyTextStyle, design: note.fontStyle.design))
                 .lineSpacing(5)
                 .scrollContentBackground(.hidden)
