@@ -61,8 +61,8 @@ direction and a zoomed eyebrow-and-headline direction. Six images, one feature
 each, on the brand gradient with the centered caption used by the iPhone set.
 The app window is captured at about 1100 x 720 points so its text stays readable
 at store size. The desktop widget and menu bar panel are live captures placed
-beside the window, never mocked. `templates/render_mac.py` renders the set from
-`raw/mac/` using the `layout+source` entries in `final/captions.tsv`.
+beside the window, never mocked. Direction C below replaced this look on
+2026-12-08.
 
 ## Localization
 
