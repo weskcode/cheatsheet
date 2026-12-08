@@ -579,13 +579,19 @@ struct NoteStoreTests {
         let repository = SpyNoteRepository(loadedNotes: [precomposed])
         let sut = NoteStore(repository: repository, reloadWidgetTimelines: {})
         let binding = try #require(sut.binding(for: noteID))
-        var decomposed = binding.wrappedValue
-        decomposed.body = "- cafe\u{301}"
-        #expect(decomposed.body == precomposed.body)
-
-        binding.wrappedValue = decomposed
+        var decomposedTitle = binding.wrappedValue
+        decomposedTitle.title = "Cafe\u{301}"
+        #expect(decomposedTitle.title == precomposed.title)
+        binding.wrappedValue = decomposedTitle
         await sut.flushPendingChanges()
+        let savedTitle = try #require(repository.savedNotes.last?.first?.title)
+        #expect(Array(savedTitle.utf8) == Array("Cafe\u{301}".utf8))
 
+        var decomposedBody = binding.wrappedValue
+        decomposedBody.body = "- cafe\u{301}"
+        #expect(decomposedBody.body == precomposed.body)
+        binding.wrappedValue = decomposedBody
+        await sut.flushPendingChanges()
         let savedBody = try #require(repository.savedNotes.last?.first?.body)
         #expect(Array(savedBody.utf8) == Array("- cafe\u{301}".utf8))
     }

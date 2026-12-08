@@ -312,11 +312,17 @@ struct NoteRepositoryTests {
         let precomposed = PersistedCheatSheetNote(note: reencoded, sortIndex: 2)
         var decomposed = reencoded
         decomposed.body = "- cafe\u{301}"
+        var reencodedTitle = note
+        reencodedTitle.title = "Caf\u{E9}"
+        let precomposedTitle = PersistedCheatSheetNote(note: reencodedTitle, sortIndex: 2)
+        var decomposedTitle = reencodedTitle
+        decomposedTitle.title = "Cafe\u{301}"
 
         #expect(persisted.matches(note, sortIndex: 2))
         #expect(persisted.matches(note, sortIndex: 3) == false)
         #expect(persisted.matches(edited, sortIndex: 2) == false)
         #expect(precomposed.matches(decomposed, sortIndex: 2) == false)
+        #expect(precomposedTitle.matches(decomposedTitle, sortIndex: 2) == false)
     }
 
     @Test(arguments: PersistedNoteField.allCases)
