@@ -71,3 +71,17 @@ struct PersistenceStatusBanner: View {
         }
     }
 }
+
+/// Reads `persistenceStatus` in its own body, so status changes during saves
+/// update the banner and not the whole `ContentView`.
+struct PersistenceStatusBannerHost: View {
+    let store: NoteStore
+
+    var body: some View {
+        PersistenceStatusBanner(
+            status: store.persistenceStatus,
+            canRetryLoad: store.isPersistenceSuspended,
+            retryAction: store.retry
+        )
+    }
+}

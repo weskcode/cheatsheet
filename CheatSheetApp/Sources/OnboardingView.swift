@@ -31,7 +31,7 @@ struct OnboardingView: View {
                 onboardingContent(showCloseButton: true)
                 .padding(28)
                 .frame(idealWidth: 560, maxWidth: 620)
-                .liquidGlassPanel(tint: Color(hex: CheatSheetPalette.blue.rawValue), cornerRadius: 30)
+                .liquidGlassPanel(tint: CheatSheetPalette.blue.color, cornerRadius: 30)
                 .padding(28)
             }
         }
@@ -81,19 +81,19 @@ struct OnboardingView: View {
     private var stepGroup: some View {
         VStack(alignment: .leading, spacing: 12) {
             OnboardingStepRow(
-                dotColor: Color(hex: CheatSheetPalette.blue.rawValue),
+                dotColor: CheatSheetPalette.blue.color,
                 title: "Add notes",
                 description: "Use New Note to create small Git, Swift, terminal, or project checklists."
             )
 
             OnboardingStepRow(
-                dotColor: Color(hex: CheatSheetPalette.mint.rawValue),
+                dotColor: CheatSheetPalette.mint.color,
                 title: "Tune the look",
                 description: "Open Style to choose a color or font. The widget follows that style."
             )
 
             OnboardingStepRow(
-                dotColor: Color(hex: CheatSheetPalette.coral.rawValue),
+                dotColor: CheatSheetPalette.coral.color,
                 title: "Pin the widget note",
                 description: "Choose Use in Widget, then add the CheatSheet widget on supported platforms."
             )
@@ -105,14 +105,6 @@ struct OnboardingView: View {
         18
         #else
         22
-        #endif
-    }
-
-    private var onboardingPreviewSpacing: CGFloat {
-        #if os(iOS)
-        14
-        #else
-        18
         #endif
     }
 

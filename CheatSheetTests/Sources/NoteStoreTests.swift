@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 import Testing
 
 @MainActor
@@ -398,6 +399,222 @@ struct NoteStoreTests {
         #expect(reloadCount == 0)
     }
 
+    @Test func flushWithoutChangesDoesNotRewriteStore() async {
+        let repository = SpyNoteRepository(loadedNotes: [Self.sampleNote(title: "Existing")])
+        let sut = NoteStore(repository: repository, reloadWidgetTimelines: {})
+
+        await sut.flushPendingChanges()
+
+        #expect(repository.savedNotes.isEmpty)
+    }
+
+    @Test func flushAfterCompletedSaveDoesNotSaveAgain() async {
+        let repository = SpyNoteRepository(loadedNotes: [Self.sampleNote(title: "Existing")])
+        let sut = NoteStore(repository: repository, reloadWidgetTimelines: {})
+
+        sut.addNote()
+        await sut.flushPendingChanges()
+        await sut.flushPendingChanges()
+
+        #expect(repository.savedNotes.count == 1)
+        #expect(repository.savedNotes.last == sut.notes)
+    }
+
+    @Test func flushPurgesNotesThatExpiredSinceLastSave() async throws {
+        let activeID = try #require(UUID(uuidString: "00000000-0000-0000-0000-000000000a11"))
+        let trashedID = try #require(UUID(uuidString: "00000000-0000-0000-0000-000000000a12"))
+        let launchDate = Date(timeIntervalSince1970: 60 * 24 * 60 * 60)
+        let clock = TestClock(now: launchDate)
+        let repository = SpyNoteRepository(
+            loadedNotes: [
+                Self.sampleNote(id: activeID, title: "Active"),
+                Self.sampleNote(id: trashedID, title: "Trashed", archivedAt: launchDate.addingTimeInterval(-29 * 24 * 60 * 60))
+            ]
+        )
+        let sut = NoteStore(repository: repository, reloadWidgetTimelines: {}, now: { clock.now })
+        await sut.flushPendingChanges()
+        #expect(repository.savedNotes.isEmpty)
+
+        clock.now = launchDate.addingTimeInterval(2 * 24 * 60 * 60)
+        await sut.flushPendingChanges()
+
+        #expect(sut.notes.map(\.id) == [activeID])
+        #expect(repository.savedNotes.last?.map(\.id) == [activeID])
+    }
+
+    @Test func flushPurgesOldestTrashNoteWhenNewerTrashNotesRemain() async throws {
+        let activeID = try #require(UUID(uuidString: "00000000-0000-0000-0000-000000000a41"))
+        let oldestID = try #require(UUID(uuidString: "00000000-0000-0000-0000-000000000a42"))
+        let newerID = try #require(UUID(uuidString: "00000000-0000-0000-0000-000000000a43"))
+        let launchDate = Date(timeIntervalSince1970: 60 * 24 * 60 * 60)
+        let clock = TestClock(now: launchDate)
+        let repository = SpyNoteRepository(
+            loadedNotes: [
+                Self.sampleNote(id: oldestID, title: "Oldest", archivedAt: launchDate.addingTimeInterval(-29 * 24 * 60 * 60)),
+                Self.sampleNote(id: activeID, title: "Active"),
+                Self.sampleNote(id: newerID, title: "Newer", archivedAt: launchDate.addingTimeInterval(-1 * 24 * 60 * 60))
+            ]
+        )
+        let sut = NoteStore(repository: repository, reloadWidgetTimelines: {}, now: { clock.now })
+
+        clock.now = launchDate.addingTimeInterval(2 * 24 * 60 * 60)
+        await sut.flushPendingChanges()
+
+        #expect(sut.notes.map(\.id) == [activeID, newerID])
+        #expect(repository.savedNotes.last?.map(\.id) == [activeID, newerID])
+    }
+
+    @Test func flushRetriesFailedSave() async {
+        let repository = SpyNoteRepository(
+            loadedNotes: [Self.sampleNote(title: "Existing")],
+            saveError: CheatSheetStorageError.repositoryUnavailable
+        )
+        let sut = NoteStore(repository: repository, reloadWidgetTimelines: {})
+
+        sut.addNote()
+        await sut.flushPendingChanges()
+        #expect(sut.persistenceStatus.isFailure)
+
+        repository.saveError = nil
+        await sut.flushPendingChanges()
+
+        #expect(repository.savedNotes.last == sut.notes)
+        #expect(sut.persistenceStatus.isFailure == false)
+    }
+
+    @Test func recoveringToEmptyStoreNotifiesSuspensionObservers() {
+        let repository = SpyNoteRepository(
+            loadedNotes: [],
+            loadError: CheatSheetStorageError.noteDecodingFailed
+        )
+        let sut = NoteStore(repository: repository, reloadWidgetTimelines: {})
+        let didChange = ObservationFlag()
+        withObservationTracking {
+            _ = sut.isPersistenceSuspended
+        } onChange: {
+            didChange.set()
+        }
+
+        repository.loadError = nil
+        sut.retryLoad()
+
+        #expect(sut.isPersistenceSuspended == false)
+        #expect(didChange.value)
+    }
+
+    @Test func activeNoteIDsFollowMembershipButNotContentEdits() throws {
+        let firstID = try #require(UUID(uuidString: "00000000-0000-0000-0000-000000000a01"))
+        let secondID = try #require(UUID(uuidString: "00000000-0000-0000-0000-000000000a02"))
+        let repository = SpyNoteRepository(
+            loadedNotes: [
+                Self.sampleNote(id: firstID, title: "First"),
+                Self.sampleNote(id: secondID, title: "Second")
+            ]
+        )
+        let sut = NoteStore(repository: repository, reloadWidgetTimelines: {})
+        #expect(sut.activeNoteIDs == [firstID, secondID])
+        #expect(sut.selectedNoteIsActive)
+
+        let binding = try #require(sut.binding(for: firstID))
+        var edited = binding.wrappedValue
+        edited.body = "- edited"
+        let contentEditChangedIDs = ObservationFlag()
+        withObservationTracking {
+            _ = sut.activeNoteIDs
+        } onChange: {
+            contentEditChangedIDs.set()
+        }
+        binding.wrappedValue = edited
+        #expect(sut.activeNoteIDs == [firstID, secondID])
+        #expect(contentEditChangedIDs.value == false)
+
+        let archiveChangedIDs = ObservationFlag()
+        withObservationTracking {
+            _ = sut.activeNoteIDs
+        } onChange: {
+            archiveChangedIDs.set()
+        }
+        sut.archiveNote(secondID)
+        #expect(sut.activeNoteIDs == [firstID])
+        #expect(archiveChangedIDs.value)
+
+        sut.archiveNote(firstID)
+        #expect(sut.activeNoteIDs.isEmpty)
+        #expect(sut.selectedNoteIsActive == false)
+    }
+
+    @Test func workerDropsSnapshotOlderThanOneAlreadyStarted() async throws {
+        let repository = SpyNoteRepository(loadedNotes: [])
+        let worker = NotePersistenceWorker(repository: repository)
+        let older = [Self.sampleNote(title: "Older")]
+        let newer = [Self.sampleNote(title: "Newer")]
+
+        try await worker.save(newer, generation: 2)
+        try await worker.save(older, generation: 1)
+
+        #expect(repository.savedNotes == [newer])
+    }
+
+    @Test func unchangedBindingWriteIsNotAnEdit() async throws {
+        let noteID = try #require(UUID(uuidString: "00000000-0000-0000-0000-000000000a21"))
+        let repository = SpyNoteRepository(loadedNotes: [Self.sampleNote(id: noteID, title: "Same")])
+        let sut = NoteStore(repository: repository, reloadWidgetTimelines: {}, now: { Date(timeIntervalSince1970: 99) })
+        let binding = try #require(sut.binding(for: noteID))
+
+        binding.wrappedValue = binding.wrappedValue
+        await sut.flushPendingChanges()
+
+        #expect(sut.notes.first?.updatedAt == Date(timeIntervalSince1970: 1))
+        #expect(repository.savedNotes.isEmpty)
+    }
+
+    @Test func reencodedTextIsSavedEvenThoughItComparesEqual() async throws {
+        let noteID = try #require(UUID(uuidString: "00000000-0000-0000-0000-000000000a51"))
+        let precomposed = CheatSheetNote(
+            id: noteID,
+            title: "Caf\u{E9}",
+            body: "- caf\u{E9}",
+            updatedAt: Date(timeIntervalSince1970: 1)
+        )
+        let repository = SpyNoteRepository(loadedNotes: [precomposed])
+        let sut = NoteStore(repository: repository, reloadWidgetTimelines: {})
+        let binding = try #require(sut.binding(for: noteID))
+        var decomposedTitle = binding.wrappedValue
+        decomposedTitle.title = "Cafe\u{301}"
+        #expect(decomposedTitle.title == precomposed.title)
+        binding.wrappedValue = decomposedTitle
+        await sut.flushPendingChanges()
+        let savedTitle = try #require(repository.savedNotes.last?.first?.title)
+        #expect(Array(savedTitle.utf8) == Array("Cafe\u{301}".utf8))
+
+        var decomposedBody = binding.wrappedValue
+        decomposedBody.body = "- cafe\u{301}"
+        #expect(decomposedBody.body == precomposed.body)
+        binding.wrappedValue = decomposedBody
+        await sut.flushPendingChanges()
+        let savedBody = try #require(repository.savedNotes.last?.first?.body)
+        #expect(Array(savedBody.utf8) == Array("- cafe\u{301}".utf8))
+    }
+
+    @Test func pinningTheOnlyPinnedNoteAgainDoesNotSave() async throws {
+        let pinnedID = try #require(UUID(uuidString: "00000000-0000-0000-0000-000000000a31"))
+        let otherID = try #require(UUID(uuidString: "00000000-0000-0000-0000-000000000a32"))
+        let repository = SpyNoteRepository(
+            loadedNotes: [
+                Self.sampleNote(id: pinnedID, title: "Pinned", isPinned: true),
+                Self.sampleNote(id: otherID, title: "Other")
+            ]
+        )
+        let sut = NoteStore(repository: repository, reloadWidgetTimelines: {})
+        sut.selectedNoteID = otherID
+
+        sut.setPinned(pinnedID)
+        await sut.flushPendingChanges()
+
+        #expect(sut.selectedNoteID == pinnedID)
+        #expect(repository.savedNotes.isEmpty)
+    }
+
     @Test func filtersLargeNoteCollectionDeterministically() {
         let notes = (0..<500).map { index in
             CheatSheetNote(
@@ -539,5 +756,26 @@ private final class SpyNoteRepository: CheatSheetNoteRepository, @unchecked Send
 
             state.savedNotes.append(notes)
         }
+    }
+}
+
+private final class ObservationFlag: @unchecked Sendable {
+    private let lock = NSLock()
+    private var isSet = false
+
+    var value: Bool {
+        lock.withLock { isSet }
+    }
+
+    func set() {
+        lock.withLock { isSet = true }
+    }
+}
+
+private final class TestClock {
+    var now: Date
+
+    init(now: Date) {
+        self.now = now
     }
 }

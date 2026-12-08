@@ -296,6 +296,142 @@ struct NoteRepositoryTests {
         #expect(legacy.savedNotes.isEmpty)
     }
 
+    @Test func persistedNoteMatchesOnlyIdenticalContentAndOrder() throws {
+        let note = CheatSheetNote(
+            id: try #require(UUID(uuidString: "00000000-0000-0000-0000-000000000b01")),
+            title: "Match",
+            body: "- match",
+            updatedAt: Date(timeIntervalSince1970: 5)
+        )
+        let persisted = PersistedCheatSheetNote(note: note, sortIndex: 2)
+        var edited = note
+        edited.body = "- changed"
+
+        var reencoded = note
+        reencoded.body = "- caf\u{E9}"
+        let precomposed = PersistedCheatSheetNote(note: reencoded, sortIndex: 2)
+        var decomposed = reencoded
+        decomposed.body = "- cafe\u{301}"
+        var reencodedTitle = note
+        reencodedTitle.title = "Caf\u{E9}"
+        let precomposedTitle = PersistedCheatSheetNote(note: reencodedTitle, sortIndex: 2)
+        var decomposedTitle = reencodedTitle
+        decomposedTitle.title = "Cafe\u{301}"
+
+        #expect(persisted.matches(note, sortIndex: 2))
+        #expect(persisted.matches(note, sortIndex: 3) == false)
+        #expect(persisted.matches(edited, sortIndex: 2) == false)
+        #expect(precomposed.matches(decomposed, sortIndex: 2) == false)
+        #expect(precomposedTitle.matches(decomposedTitle, sortIndex: 2) == false)
+    }
+
+    @Test(arguments: PersistedNoteField.allCases)
+    func persistedNoteDetectsEachChangedField(_ field: PersistedNoteField) throws {
+        let note = CheatSheetNote(
+            id: try #require(UUID(uuidString: "00000000-0000-0000-0000-000000000b02")),
+            title: "Field",
+            body: "- field",
+            updatedAt: Date(timeIntervalSince1970: 12)
+        )
+        let persisted = PersistedCheatSheetNote(note: note, sortIndex: 0)
+        var edited = note
+
+        switch field {
+        case .id: edited.id = UUID()
+        case .title: edited.title = "Changed"
+        case .body: edited.body = "- changed"
+        case .tintHex: edited.tintHex = CheatSheetPalette.rose.rawValue
+        case .fontStyle: edited.fontStyle = .serif
+        case .missingFontStyle: edited.fontStyleRawValue = nil
+        case .isPinned: edited.isPinned = true
+        case .updatedAt: edited.updatedAt = Date(timeIntervalSince1970: 13)
+        case .archivedAt: edited.archivedAt = Date(timeIntervalSince1970: 14)
+        }
+
+        #expect(persisted.matches(note, sortIndex: 0))
+        #expect(persisted.matches(edited, sortIndex: 0) == false)
+    }
+
+    @Test func swiftDataRepositorySavesUnchangedNotesWithoutError() throws {
+        let container = try SwiftDataCheatSheetNoteRepository.makeInMemoryContainer()
+        let sut = SwiftDataCheatSheetNoteRepository(container: container)
+        let notes = [
+            CheatSheetNote(title: "One", body: "- one", updatedAt: Date(timeIntervalSince1970: 6)),
+            CheatSheetNote(title: "Two", body: "- two", updatedAt: Date(timeIntervalSince1970: 7))
+        ]
+
+        try sut.saveNotes(notes)
+        try sut.saveNotes(notes)
+        var edited = notes
+        edited[1].body = "- two edited"
+        try sut.saveNotes(edited)
+
+        #expect(try sut.loadNotes() == edited)
+    }
+
+    @Test func swiftDataRepositoryPersistsReorderInsertAndDeleteOnlyChanges() throws {
+        let container = try SwiftDataCheatSheetNoteRepository.makeInMemoryContainer()
+        let sut = SwiftDataCheatSheetNoteRepository(container: container)
+        let first = CheatSheetNote(title: "First", body: "- first", updatedAt: Date(timeIntervalSince1970: 9))
+        let second = CheatSheetNote(title: "Second", body: "- second", updatedAt: Date(timeIntervalSince1970: 10))
+        let third = CheatSheetNote(title: "Third", body: "- third", updatedAt: Date(timeIntervalSince1970: 11))
+        try sut.saveNotes([first, second])
+
+        try sut.saveNotes([second, first])
+        #expect(try sut.loadNotes() == [second, first])
+
+        try sut.saveNotes([second, first, third])
+        #expect(try sut.loadNotes() == [second, first, third])
+
+        try sut.saveNotes([second, third])
+        #expect(try sut.loadNotes() == [second, third])
+    }
+
+    @Test func widgetSnapshotSkipsWriteWhenUnchanged() throws {
+        let suite = "CheatSheetTests-\(UUID().uuidString)"
+        let defaults = try #require(WriteCountingDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let sut = WidgetNoteSnapshotRepository(defaults: defaults)
+        let note = CheatSheetNote(title: "Widget", body: "- widget", updatedAt: Date(timeIntervalSince1970: 8))
+
+        try sut.saveNote(note)
+        let writesAfterFirstSave = defaults.writeCount
+        try sut.saveNote(note)
+
+        #expect(writesAfterFirstSave > 0)
+        #expect(defaults.writeCount == writesAfterFirstSave)
+        #expect(try sut.loadNote() == note)
+    }
+
+    @Test func emptyWidgetSnapshotIsNotRemovedRepeatedly() throws {
+        let suite = "CheatSheetTests-\(UUID().uuidString)"
+        let defaults = try #require(WriteCountingDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let sut = WidgetNoteSnapshotRepository(defaults: defaults)
+        try sut.saveNote(CheatSheetNote(title: "Widget", body: "- widget", updatedAt: Date(timeIntervalSince1970: 15)))
+
+        try sut.saveNote(nil)
+        let writesAfterFirstClear = defaults.writeCount
+        try sut.saveNote(nil)
+
+        #expect(try sut.loadNote() == nil)
+        #expect(defaults.writeCount == writesAfterFirstClear)
+    }
+
+    @Test func storeInitializedFlagIsWrittenOnce() throws {
+        let suite = "CheatSheetTests-\(UUID().uuidString)"
+        let defaults = try #require(WriteCountingDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let sut = CheatSheetStoreMetadataRepository(defaults: defaults)
+
+        sut.markSwiftDataStoreInitialized()
+        let writesAfterFirstMark = defaults.writeCount
+        sut.markSwiftDataStoreInitialized()
+
+        #expect(sut.hasInitializedSwiftDataStore)
+        #expect(defaults.writeCount == writesAfterFirstMark)
+    }
+
     @Test func swiftDataRepositoryUpdatesReordersAndDeletesNotesByID() throws {
         let container = try SwiftDataCheatSheetNoteRepository.makeInMemoryContainer()
         let sut = SwiftDataCheatSheetNoteRepository(container: container)
@@ -400,4 +536,40 @@ private final class SpyLegacyRepository: CheatSheetNoteRepository, @unchecked Se
     func saveNotes(_ notes: [CheatSheetNote]) throws {
         lock.withLock { _savedNotes.append(notes) }
     }
+}
+
+private final class WriteCountingDefaults: UserDefaults {
+    private let lock = NSLock()
+    private var writes = 0
+
+    var writeCount: Int {
+        lock.withLock { writes }
+    }
+
+    override func set(_ value: Any?, forKey defaultName: String) {
+        lock.withLock { writes += 1 }
+        super.set(value, forKey: defaultName)
+    }
+
+    override func set(_ value: Bool, forKey defaultName: String) {
+        lock.withLock { writes += 1 }
+        super.set(value, forKey: defaultName)
+    }
+
+    override func removeObject(forKey defaultName: String) {
+        lock.withLock { writes += 1 }
+        super.removeObject(forKey: defaultName)
+    }
+}
+
+enum PersistedNoteField: CaseIterable, Sendable {
+    case id
+    case title
+    case body
+    case tintHex
+    case fontStyle
+    case missingFontStyle
+    case isPinned
+    case updatedAt
+    case archivedAt
 }

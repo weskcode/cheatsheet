@@ -108,6 +108,15 @@ public struct CheatSheetNote: Codable, Identifiable, Equatable, Sendable {
     public var isArchived: Bool {
         archivedAt != nil
     }
+
+    /// Like `==`, but text must match byte for byte. `String ==` treats
+    /// different Unicode encodings of the same characters as equal, and a
+    /// change between them must still be saved.
+    public func isIdentical(to other: CheatSheetNote) -> Bool {
+        self == other
+            && title.utf8.elementsEqual(other.title.utf8)
+            && body.utf8.elementsEqual(other.body.utf8)
+    }
 }
 
 public extension CheatSheetNote {
@@ -235,9 +244,10 @@ public enum CheatSheetFontSize: String, CaseIterable, Identifiable, Codable, Sen
 
     public static let storageKey = "cheatSheet.noteFontSize"
 
-    public static var sharedDefaults: UserDefaults {
+    // Created once: `@AppStorage(store:)` reads this every time a view is made.
+    // `UserDefaults` is thread-safe but not marked `Sendable`.
+    public nonisolated(unsafe) static let sharedDefaults: UserDefaults =
         (try? CheatSheetAppGroup.defaults()) ?? .standard
-    }
 
     public var id: String { rawValue }
 
@@ -270,9 +280,8 @@ public enum CheatSheetFontSize: String, CaseIterable, Identifiable, Codable, Sen
 
 public extension Color {
     init(hex: String) {
-        let scanner = Scanner(string: CheatSheetPalette.normalizedHex(hex))
-        var value: UInt64 = 0
-        scanner.scanHexInt64(&value)
+        // `normalizedHex` always returns six hex digits.
+        let value = UInt64(CheatSheetPalette.normalizedHex(hex), radix: 16) ?? 0
 
         let red = Double((value >> 16) & 0xFF) / 255.0
         let green = Double((value >> 8) & 0xFF) / 255.0

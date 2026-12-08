@@ -37,6 +37,18 @@ final class PersistedCheatSheetNote {
         self.sortIndex = sortIndex
     }
 
+    func matches(_ note: CheatSheetNote, sortIndex: Int) -> Bool {
+        id == note.id
+            && title.utf8.elementsEqual(note.title.utf8)
+            && body.utf8.elementsEqual(note.body.utf8)
+            && tintHex == note.tintHex
+            && fontStyleRawValue == note.fontStyleRawValue
+            && isPinned == note.isPinned
+            && updatedAt == note.updatedAt
+            && archivedAt == note.archivedAt
+            && self.sortIndex == sortIndex
+    }
+
     var note: CheatSheetNote {
         CheatSheetNote(
             id: id,

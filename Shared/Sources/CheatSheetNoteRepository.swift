@@ -133,17 +133,25 @@ public struct WidgetNoteSnapshotRepository: @unchecked Sendable {
 
     public func saveNote(_ note: CheatSheetNote?) throws {
         guard let note else {
-            defaults.removeObject(forKey: noteKey)
+            if defaults.object(forKey: noteKey) != nil {
+                defaults.removeObject(forKey: noteKey)
+            }
             return
         }
 
         let data: Data
         do {
-            data = try JSONEncoder().encode(note)
+            // Sorted keys give the same bytes for the same note, so the
+            // unchanged check below is reliable.
+            let encoder = JSONEncoder()
+            encoder.outputFormatting = .sortedKeys
+            data = try encoder.encode(note)
         } catch {
             throw CheatSheetStorageError.widgetSnapshotEncodingFailed
         }
 
+        // Each App Group write is a cross-process call; skip unchanged snapshots.
+        guard defaults.data(forKey: noteKey) != data else { return }
         defaults.set(data, forKey: noteKey)
     }
 }
@@ -175,6 +183,7 @@ public struct CheatSheetStoreMetadataRepository: @unchecked Sendable {
     }
 
     public func markSwiftDataStoreInitialized() {
+        guard !hasInitializedSwiftDataStore else { return }
         defaults.set(true, forKey: initializedKey)
     }
 }
