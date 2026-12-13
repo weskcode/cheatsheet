@@ -15,4 +15,4 @@ Owner rulings that Codex and worktree sessions must follow. Claude memory does n
 
 - The team has no Xcode Cloud hours. Run tests and release archives locally; do not start Xcode Cloud runs.
 - Release builds are archived from a clean `main` worktree with `xcodebuild -allowProvisioningUpdates`, which uses Xcode's signed-in account for App Store signing.
-- `CURRENT_PROJECT_VERSION` in `project.yml` must exceed every build already uploaded for either platform. Build 70 follows iOS 63 and the cancelled Xcode Cloud runs 68 and 69.
+- `CURRENT_PROJECT_VERSION` in `project.yml` must exceed every build already uploaded for either platform. Build 70 follows iOS 63 and the cancelled Xcode Cloud runs 68 and 69. Build 71 (2026-12-13) carries the fixes merged after build 70.
