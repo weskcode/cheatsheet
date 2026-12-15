@@ -265,7 +265,8 @@ final class CheatSheetiOSUITests: XCTestCase {
         if UIDevice.current.userInterfaceIdiom == .phone {
             let styleNavBar = app.navigationBars["Style"]
             XCTAssertTrue(styleNavBar.waitForExistence(timeout: 5))
-            XCTAssertEqual(styleNavBar.frame.width, app.frame.width, accuracy: 2.0)
+            // iPhone Duo insets landscape sheets by a system margin; a fixed popover width is far narrower.
+            XCTAssertGreaterThanOrEqual(styleNavBar.frame.width, app.frame.width - 24)
         }
         let done = app.buttons["note-style-done-button"]
         XCTAssertGreaterThanOrEqual(done.frame.minY, app.frame.minY)
