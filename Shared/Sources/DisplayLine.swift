@@ -98,13 +98,14 @@ public extension String {
 
     private static func isFenceOrRule(_ line: Substring) -> Bool {
         let line = line.trimmingCharacters(in: .whitespaces)
-        return line.hasPrefix("```") || line.allSatisfy { "-*_`".contains($0) }
+        // A one-line ```code``` span is content, not a fence.
+        return line.hasPrefix("```") && !line.dropFirst(3).contains("```") || line.allSatisfy { "-*_`".contains($0) }
     }
 
     /// Removes emphasis or code marks only when they wrap the whole text, so
     /// a trailing "#" or "*" that is content survives.
     private static func unwrapped(_ text: String) -> String {
-        for mark in ["**", "`", "*"] where text.count > mark.count * 2 && text.hasPrefix(mark) && text.hasSuffix(mark) {
+        for mark in ["```", "**", "`", "*"] where text.count > mark.count * 2 && text.hasPrefix(mark) && text.hasSuffix(mark) {
             let inner = String(text.dropFirst(mark.count).dropLast(mark.count))
             if !inner.contains(mark), inner == inner.trimmingCharacters(in: .whitespaces) {
                 return inner

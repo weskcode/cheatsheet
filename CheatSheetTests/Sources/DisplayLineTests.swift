@@ -156,7 +156,8 @@ struct DisplayLineTests {
         ("*args and **kwargs*", "*args and **kwargs*"),
         ("\n- \nSecond line", "Second line"),
         ("```bash\nls -la\n```", "ls -la"),
-        ("---\nDeploy", "Deploy")
+        ("---\nDeploy", "Deploy"),
+        ("```git status```", "git status")
     ])
     func quickCaptureTitleKeepsContent(text: String, title: String) {
         #expect(text.quickCaptureTitle == title)
