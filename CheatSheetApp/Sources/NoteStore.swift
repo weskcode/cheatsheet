@@ -32,6 +32,9 @@ final class NoteStore {
     }
     var searchText = ""
     var shouldRequestReview = false
+    /// Changes when a note is opened or created, so a window showing Trash can
+    /// leave it. Selection alone also changes during Trash actions.
+    private(set) var noteRevealCount = 0
     private(set) var persistenceStatus: PersistenceStatus = .ready
     private(set) var activeNotes: [CheatSheetNote] = []
     private(set) var archivedNotes: [CheatSheetNote] = []
@@ -184,9 +187,15 @@ final class NoteStore {
             tintHex: tintHex
         )
         notes.insert(note, at: 0)
-        selectedNoteID = note.id
+        revealNote(note.id)
         persistImmediately()
         return note.id
+    }
+
+    func revealNote(_ noteID: CheatSheetNote.ID) {
+        searchText = ""
+        selectedNoteID = noteID
+        noteRevealCount += 1
     }
 
     func note(with id: CheatSheetNote.ID) -> CheatSheetNote? {

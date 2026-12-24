@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import Synchronization
 import Testing
 
 struct NoteRepositoryTests {
@@ -244,13 +245,32 @@ struct NoteRepositoryTests {
 
         let repository = CheatSheetNoteRepositoryFactory.fallbackRepository(
             metadataRepository: metadataRepository,
-            legacyRepository: legacy
+            legacyRepository: legacy,
+            reopen: nil
         )
 
         #expect(repository is UnavailableCheatSheetNoteRepository)
         #expect(throws: CheatSheetStorageError.repositoryUnavailable) {
             try repository.loadNotes()
         }
+    }
+
+    @Test func factoryPassesReopenToTheUnavailableRepository() throws {
+        let suite = "CheatSheetTests-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let metadataRepository = CheatSheetStoreMetadataRepository(defaults: defaults)
+        metadataRepository.markSwiftDataStoreInitialized()
+        let reopenedNotes = [CheatSheetNote(title: "Current", body: "- new")]
+        let reopened = SpyLegacyRepository(notes: reopenedNotes)
+
+        let repository = CheatSheetNoteRepositoryFactory.fallbackRepository(
+            metadataRepository: metadataRepository,
+            legacyRepository: SpyLegacyRepository(notes: [CheatSheetNote(title: "Stale", body: "- old")]),
+            reopen: { reopened }
+        )
+
+        #expect(try repository.loadNotes() == reopenedNotes)
     }
 
     @Test func factoryAllowsLegacyFallbackBeforeSwiftDataInitialization() throws {
@@ -263,10 +283,33 @@ struct NoteRepositoryTests {
 
         let repository = CheatSheetNoteRepositoryFactory.fallbackRepository(
             metadataRepository: metadataRepository,
-            legacyRepository: legacy
+            legacyRepository: legacy,
+            reopen: nil
         )
 
         #expect(try repository.loadNotes() == legacyNotes)
+    }
+
+    @Test func unavailableRepositoryReopensOnALaterLoad() throws {
+        let notes = [CheatSheetNote(title: "Back", body: "- again")]
+        let durable = SpyLegacyRepository(notes: notes)
+        let isStoreAvailable = Mutex(false)
+        let sut = UnavailableCheatSheetNoteRepository(reopen: {
+            guard isStoreAvailable.withLock({ $0 }) else { throw CheatSheetStorageError.repositoryUnavailable }
+            return durable
+        })
+
+        #expect(throws: CheatSheetStorageError.repositoryUnavailable) { try sut.loadNotes() }
+
+        isStoreAvailable.withLock { $0 = true }
+
+        #expect(throws: CheatSheetStorageError.repositoryUnavailable) { try sut.saveNotes([]) }
+        #expect(durable.savedNotes.isEmpty)
+        #expect(try sut.loadNotes() == notes)
+
+        try sut.saveNotes(notes)
+
+        #expect(durable.savedNotes.count == 1)
     }
 
     @Test func swiftDataRepositorySavesWidgetSnapshotWithoutMirroringFullLegacyNotes() throws {

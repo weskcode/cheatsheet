@@ -86,6 +86,33 @@ public extension String {
     private static let completedTaskMarkers = ["- [x] ", "* [x] ", "[x] ", "- [X] ", "* [X] ", "[X] "]
     private static let openTaskMarkers = ["- [ ] ", "* [ ] ", "[ ] ", "- ", "* "]
 
+    /// The first line with content, without its Markdown markers, as a note title.
+    var quickCaptureTitle: String? {
+        split(whereSeparator: \.isNewline)
+            .lazy
+            .filter { !Self.isFenceOrRule($0) }
+            .map { Self.unwrapped(String($0).parsedChecklistLine.text) }
+            .first { !$0.isEmpty }
+            .map { String($0.prefix(64)) }
+    }
+
+    private static func isFenceOrRule(_ line: Substring) -> Bool {
+        let line = line.trimmingCharacters(in: .whitespaces)
+        return line.hasPrefix("```") || line.allSatisfy { "-*_`".contains($0) }
+    }
+
+    /// Removes emphasis or code marks only when they wrap the whole text, so
+    /// a trailing "#" or "*" that is content survives.
+    private static func unwrapped(_ text: String) -> String {
+        for mark in ["**", "`", "*"] where text.count > mark.count * 2 && text.hasPrefix(mark) && text.hasSuffix(mark) {
+            let inner = String(text.dropFirst(mark.count).dropLast(mark.count))
+            if !inner.contains(mark), inner == inner.trimmingCharacters(in: .whitespaces) {
+                return inner
+            }
+        }
+        return text
+    }
+
     var parsedChecklistLine: (text: String, isTask: Bool, isComplete: Bool, isHeading: Bool) {
         var line = trimmingCharacters(in: .whitespacesAndNewlines)
         var isComplete = false
@@ -100,15 +127,15 @@ public extension String {
             line = String(line.drop(while: { $0 == "#" })).trimmingCharacters(in: .whitespaces)
         }
 
-        if let marker = Self.completedTaskMarkers.first(where: { line.hasPrefix($0) }) {
+        // Trimming drops a marker's trailing space when nothing follows it.
+        let padded = line + " "
+        if let marker = Self.completedTaskMarkers.first(where: { padded.hasPrefix($0) }) {
             isComplete = true
             isTask = true
-            line.removeFirst(marker.count)
-        } else {
-            if let marker = Self.openTaskMarkers.first(where: { line.hasPrefix($0) }) {
-                isTask = true
-                line.removeFirst(marker.count)
-            }
+            line = String(padded.dropFirst(marker.count))
+        } else if let marker = Self.openTaskMarkers.first(where: { padded.hasPrefix($0) }) {
+            isTask = true
+            line = String(padded.dropFirst(marker.count))
         }
 
         return (line.trimmingCharacters(in: .whitespacesAndNewlines), isTask, isComplete, isHeading)

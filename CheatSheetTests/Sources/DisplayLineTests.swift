@@ -131,4 +131,39 @@ struct DisplayLineTests {
 
         #expect(lines.map(\.text) == ["First", "Second"])
     }
+
+    @Test(arguments: ["- ", "-", "* ", "- [ ] ", "- [ ]", "[ ]", "- [x] ", "* [X]"])
+    func bareMarkerHasNoText(line: String) {
+        #expect(line.parsedChecklistLine.text.isEmpty)
+    }
+
+    @Test func markerWithoutASpaceStaysContent() {
+        #expect("-n flag".parsedChecklistLine.text == "-n flag")
+        #expect("---".parsedChecklistLine.text == "---")
+    }
+
+    @Test func previewSkipsTheEmptyBulletOfANewNote() {
+        #expect("# New Cheat Sheet\n- ".notePreviewLine(skippingLeadingTitle: "New Cheat Sheet") == "Empty note")
+    }
+
+    @Test(arguments: [
+        ("Learn C#", "Learn C#"),
+        ("ls *.swift *", "ls *.swift *"),
+        ("# C# vs F#", "C# vs F#"),
+        ("- [ ] Run tests", "Run tests"),
+        ("**Deploy**", "Deploy"),
+        ("`git status`", "git status"),
+        ("*args and **kwargs*", "*args and **kwargs*"),
+        ("\n- \nSecond line", "Second line"),
+        ("```bash\nls -la\n```", "ls -la"),
+        ("---\nDeploy", "Deploy")
+    ])
+    func quickCaptureTitleKeepsContent(text: String, title: String) {
+        #expect(text.quickCaptureTitle == title)
+    }
+
+    @Test func quickCaptureTitleIsNilForMarkersOnlyAndCappedAt64() {
+        #expect("- [ ] \n# ".quickCaptureTitle == nil)
+        #expect(String(repeating: "a", count: 80).quickCaptureTitle?.count == 64)
+    }
 }

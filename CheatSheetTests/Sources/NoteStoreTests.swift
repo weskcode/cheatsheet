@@ -49,6 +49,32 @@ struct NoteStoreTests {
         #expect(sut.selectedNoteID == noteID)
     }
 
+    @Test func openingOrAddingANoteAsksTheWindowToRevealIt() {
+        let existing = Self.sampleNote(title: "Existing")
+        let sut = NoteStore(repository: SpyNoteRepository(loadedNotes: [existing]), reloadWidgetTimelines: {})
+        sut.searchText = "trash search"
+
+        sut.revealNote(existing.id)
+
+        #expect(sut.noteRevealCount == 1)
+        #expect(sut.searchText.isEmpty)
+
+        sut.addNote()
+
+        #expect(sut.noteRevealCount == 2)
+    }
+
+    @Test func deletingFromTrashDoesNotAskTheWindowToLeaveIt() {
+        let archived = Self.sampleNote(title: "Old", archivedAt: Date())
+        let repository = SpyNoteRepository(loadedNotes: [Self.sampleNote(title: "Active"), archived])
+        let sut = NoteStore(repository: repository, reloadWidgetTimelines: {})
+        sut.enterTrash()
+
+        sut.permanentlyDeleteArchivedNote(archived.id)
+
+        #expect(sut.noteRevealCount == 0)
+    }
+
     @Test func noteWithIDReturnsMatchingNote() throws {
         let noteID = try #require(UUID(uuidString: "00000000-0000-0000-0000-000000000103"))
         let repository = SpyNoteRepository(
