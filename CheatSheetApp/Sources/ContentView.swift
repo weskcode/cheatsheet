@@ -387,18 +387,16 @@ private struct CompactNoteListView: View {
     let isShowingTrash: Bool
     let addAction: () -> Void
 
-    private var notes: [CheatSheetNote] {
-        isShowingTrash ? store.filteredArchivedNotes : store.filteredNotes
-    }
-
     var body: some View {
+        let noteIDs = isShowingTrash ? store.filteredArchivedNotes.map(\.id) : store.filteredNoteIDs
+
         Group {
-            if notes.isEmpty {
+            if noteIDs.isEmpty {
                 emptyState
             } else {
-                List(notes) { note in
-                    NavigationLink(value: note.id) {
-                        SidebarNoteRow(note: note)
+                List(noteIDs, id: \.self) { noteID in
+                    NavigationLink(value: noteID) {
+                        StoredNoteRow(store: store, noteID: noteID, isArchived: isShowingTrash)
                     }
                 }
                 .listStyle(.insetGrouped)
