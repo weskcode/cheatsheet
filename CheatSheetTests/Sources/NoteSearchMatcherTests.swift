@@ -1,6 +1,8 @@
 import Foundation
 import Testing
 
+/// Serialized because Foundation can give wrong answers when threads search in different locales at once.
+@Suite(.serialized)
 struct NoteSearchMatcherTests {
     private static let locales = ["en_US", "es_ES", "tr_TR", "az_AZ", "lt_LT", "trv_TW", "el_GR", "ja_JP"]
         .map(Locale.init(identifier:))
@@ -26,7 +28,9 @@ struct NoteSearchMatcherTests {
         ("docker\u{8D77}\u{52D5}", "docker"), ("k\u{200D}x", "k"), ("x\u{1F3FD}", "x"), ("a\u{0}b", "a"), ("ab", "b\u{0}"),
         ("9\u{307};", "9;"), ("9\u{E5}", "9a"), ("1\u{130}", "1i"), ("a9\u{E5}", "a9a"), ("x\u{301}.1", ".1"),
         ("80\u{301}80", "8080"), ("80\u{FE0F}80", "8080"), ("80\u{AD}80", "8080"), ("80\u{202C}80", "8080"),
-        ("80\u{E9}80", "8080"), ("caf\u{E9} 8080", "8080"), ("1\u{2019}", "1'"), ("1\u{A0}a", "1 a"), ("1\u{2122}", "1tm")
+        ("80\u{E9}80", "8080"), ("caf\u{E9} 8080", "8080"), ("1\u{2019}", "1'"), ("1\u{A0}a", "1 a"), ("1\u{2122}", "1tm"),
+        ("\u{2192} 80\u{1B}80", "8080"), ("\u{E9} 2\u{1}1", "21"), ("80\u{0}80 \u{2192}", "8080"),
+        ("\u{E9} 80\u{7F}80", "8080"), ("1\u{1B}\u{367}\u{354}", "1"), ("0I\u{0}\u{364}\u{355}", "0I")
     ])
     func matchesLikeFoundation(text: String, query: String) {
         for locale in Self.locales {
@@ -45,7 +49,7 @@ struct NoteSearchMatcherTests {
         let rare = Array("""
         \u{E9}\u{F1}\u{130}\u{131}\u{416}\u{3A9}\u{3C3}\u{4E2D}\u{304B}\u{30AC}\u{D79D}\u{2192}\u{2014}\u{2260}\u{1F600}\u{1F469}\
         \u{301}\u{307}\u{338}\u{345}\u{34F}\u{200D}\u{3099}\u{FE0F}\u{1F3FD}\
-        \u{DF}\u{1E9E}\u{17F}\u{212A}\u{FB01}\u{FB06}\u{149}\u{1F0}\u{B2}\u{2460}\u{FF11}\u{661}\u{37E}\u{1FEF}\u{600}\u{200C}\u{0}\u{AD}\u{202C}
+        \u{DF}\u{1E9E}\u{17F}\u{212A}\u{FB01}\u{FB06}\u{149}\u{1F0}\u{B2}\u{2460}\u{FF11}\u{661}\u{37E}\u{1FEF}\u{600}\u{200C}\u{0}\u{1B}\u{7F}\u{AD}\u{202C}
         """.unicodeScalars)
         var random = SeededGenerator(state: 20_261_224)
         var fastAnswers = 0

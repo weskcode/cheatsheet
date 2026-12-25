@@ -58,6 +58,8 @@ final class NoteStore {
     @ObservationIgnored
     private let now: () -> Date
     @ObservationIgnored
+    private let locale: () -> Locale
+    @ObservationIgnored
     private let persistenceWorker: NotePersistenceWorker
     @ObservationIgnored
     private var lastReloadedWidgetNote: CheatSheetNote?
@@ -87,11 +89,13 @@ final class NoteStore {
     init(
         repository: any CheatSheetNoteRepository = CheatSheetNoteRepositoryFactory.live(),
         reloadWidgetTimelines: @escaping () -> Void = { WidgetCenter.shared.reloadAllTimelines() },
-        now: @escaping () -> Date = Date.init
+        now: @escaping () -> Date = Date.init,
+        locale: @escaping () -> Locale = { .current }
     ) {
         self.repository = repository
         self.reloadWidgetTimelines = reloadWidgetTimelines
         self.now = now
+        self.locale = locale
         persistenceWorker = NotePersistenceWorker(repository: repository)
 
         let storedNotes: [CheatSheetNote]
@@ -137,7 +141,7 @@ final class NoteStore {
             return notes
         }
 
-        let locale = Locale.current
+        let locale = locale()
         if let search, search.query.utf8.elementsEqual(query.utf8), search.locale == locale {
             return search.results
         }

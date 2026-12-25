@@ -59,6 +59,16 @@ struct NoteSearchMatcher {
         byte &- 0x30 < 10
     }
 
+    /// Finds the control characters that Foundation can skip when it compares
+    /// loosely. No early exit, so the compiler can check many bytes at once.
+    private static func hasIgnoredControl(in text: UnsafeBufferPointer<UInt8>) -> Bool {
+        var found: UInt8 = 0
+        for byte in text {
+            found |= (byte < 0x09 ? 1 : 0) | (byte &- 0x0E < 0x12 ? 1 : 0) | (byte == 0x7F ? 1 : 0)
+        }
+        return found != 0
+    }
+
     @inline(__always)
     private static func folded(_ byte: UInt8) -> UInt8 {
         byte &- 0x41 < 26 ? byte | 0x20 : byte
@@ -69,6 +79,7 @@ struct NoteSearchMatcher {
         kind: QueryKind,
         in text: UnsafeBufferPointer<UInt8>
     ) -> Bool? {
+        if kind != .text, hasIgnoredControl(in: text) { return nil }
         let first = query[0]
         let firstUppercase = (0x61...0x7A).contains(first) ? first & 0xDF : first
         var index = 0

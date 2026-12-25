@@ -704,6 +704,17 @@ struct NoteStoreTests {
         #expect(sut.filteredNotes.map(\.id) == [secondID])
     }
 
+    @Test func searchRunsAgainAfterTheLocaleChanges() {
+        let region = TestLocale(identifier: "en_US")
+        let repository = SpyNoteRepository(loadedNotes: [Self.sampleNote(title: "GIT")])
+        let sut = NoteStore(repository: repository, reloadWidgetTimelines: {}, locale: { region.locale })
+        sut.searchText = "git"
+        #expect(sut.filteredNotes.count == 1)
+
+        region.locale = Locale(identifier: "tr_TR")
+        #expect(sut.filteredNotes.isEmpty)
+    }
+
     @Test func cachedSearchStillNotifiesObservers() throws {
         let noteID = try #require(UUID(uuidString: "00000000-0000-0000-0000-000000000b03"))
         let repository = SpyNoteRepository(loadedNotes: [CheatSheetNote(id: noteID, title: "Needle", body: "")])
@@ -892,6 +903,14 @@ private final class SearchCountingString: NSString, @unchecked Sendable {
     ) -> NSRange {
         searchCount += 1
         return super.range(of: searchString, options: mask, range: searchRange, locale: locale)
+    }
+}
+
+private final class TestLocale {
+    var locale: Locale
+
+    init(identifier: String) {
+        locale = Locale(identifier: identifier)
     }
 }
 
