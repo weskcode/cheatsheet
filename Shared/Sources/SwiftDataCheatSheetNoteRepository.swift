@@ -6,30 +6,35 @@ private let repositoryLogger = Logger(subsystem: "com.wesleykeetch.wesleycheatsh
 
 public enum CheatSheetNoteRepositoryFactory {
     public static func live() -> any CheatSheetNoteRepository {
-        let metadataRepository = try? CheatSheetStoreMetadataRepository.appGroup()
-
         do {
-            return SwiftDataCheatSheetNoteRepository(
-                container: try SwiftDataCheatSheetNoteRepository.makeDefaultContainer(),
-                legacyRepository: try? UserDefaultsCheatSheetNoteRepository.appGroup(),
-                widgetSnapshotRepository: try? WidgetNoteSnapshotRepository.appGroup(),
-                metadataRepository: metadataRepository
-            )
+            return try openSwiftDataRepository()
         } catch {
+            repositoryLogger.error("Failed to open note storage: \(error.localizedDescription, privacy: .private)")
             return fallbackRepository(
-                metadataRepository: metadataRepository,
-                legacyRepository: try? UserDefaultsCheatSheetNoteRepository.appGroup()
+                metadataRepository: try? CheatSheetStoreMetadataRepository.appGroup(),
+                legacyRepository: try? UserDefaultsCheatSheetNoteRepository.appGroup(),
+                reopen: { try openSwiftDataRepository() }
             )
         }
     }
 
+    private static func openSwiftDataRepository() throws -> SwiftDataCheatSheetNoteRepository {
+        SwiftDataCheatSheetNoteRepository(
+            container: try SwiftDataCheatSheetNoteRepository.makeDefaultContainer(),
+            legacyRepository: try? UserDefaultsCheatSheetNoteRepository.appGroup(),
+            widgetSnapshotRepository: try? WidgetNoteSnapshotRepository.appGroup(),
+            metadataRepository: try? CheatSheetStoreMetadataRepository.appGroup()
+        )
+    }
+
     static func fallbackRepository(
         metadataRepository: CheatSheetStoreMetadataRepository?,
-        legacyRepository: (any CheatSheetNoteRepository)?
+        legacyRepository: (any CheatSheetNoteRepository)?,
+        reopen: UnavailableCheatSheetNoteRepository.Reopen?
     ) -> any CheatSheetNoteRepository {
         guard metadataRepository?.hasInitializedSwiftDataStore != true,
               let legacyRepository else {
-            return UnavailableCheatSheetNoteRepository()
+            return UnavailableCheatSheetNoteRepository(reopen: reopen)
         }
 
         return legacyRepository

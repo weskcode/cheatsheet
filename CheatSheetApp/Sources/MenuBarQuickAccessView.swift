@@ -65,8 +65,7 @@ struct MenuBarQuickAccessView: View {
                 } else {
                     ForEach(recentNotes) { note in
                         Button {
-                            store.selectedNoteID = note.id
-                            store.searchText = ""
+                            store.revealNote(note.id)
                             openMainWindow()
                         } label: {
                             MenuBarNoteRow(note: note)
@@ -172,7 +171,7 @@ struct MenuBarQuickAccessView: View {
         let title = Self.title(for: text)
         store.addNote(
             title: title,
-            body: Self.body(for: text, title: title),
+            body: text.quickCaptureBody(title: title),
             tintHex: CheatSheetPalette.cyan.rawValue
         )
         quickCaptureText = ""
@@ -184,27 +183,8 @@ struct MenuBarQuickAccessView: View {
     }
 
     private static func title(for text: String) -> String {
-        let fallback = String(localized: "menuBar.quickCapture.defaultTitle", defaultValue: "Quick Note")
-        guard let firstLine = text
-            .split(whereSeparator: \.isNewline)
-            .map({ String($0).trimmingCharacters(in: .whitespacesAndNewlines) })
-            .first(where: { !$0.isEmpty }) else {
-            return fallback
-        }
-
-        let title = firstLine
-            .trimmingCharacters(in: CharacterSet(charactersIn: "#-*` "))
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !title.isEmpty else { return fallback }
-        return String(title.prefix(64))
-    }
-
-    private static func body(for text: String, title: String) -> String {
-        if text.contains(where: \.isNewline) || text.trimmingCharacters(in: .whitespaces).hasPrefix("#") {
-            return text
-        }
-
-        return "# \(title)\n- \(text)"
+        text.quickCaptureTitle
+            ?? String(localized: "menuBar.quickCapture.defaultTitle", defaultValue: "Quick Note")
     }
 }
 

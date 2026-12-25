@@ -1,4 +1,5 @@
 import Foundation
+import SwiftData
 import Observation
 import Testing
 
@@ -47,6 +48,32 @@ struct NoteStoreTests {
         #expect(sut.notes.first?.body == "# Docker Cleanup\n- docker system prune")
         #expect(sut.notes.first?.tintHex == CheatSheetPalette.cyan.rawValue)
         #expect(sut.selectedNoteID == noteID)
+    }
+
+    @Test func openingOrAddingANoteAsksTheWindowToRevealIt() {
+        let existing = Self.sampleNote(title: "Existing")
+        let sut = NoteStore(repository: SpyNoteRepository(loadedNotes: [existing]), reloadWidgetTimelines: {})
+        sut.searchText = "trash search"
+
+        sut.revealNote(existing.id)
+
+        #expect(sut.noteRevealCount == 1)
+        #expect(sut.searchText.isEmpty)
+
+        sut.addNote()
+
+        #expect(sut.noteRevealCount == 2)
+    }
+
+    @Test func deletingFromTrashDoesNotAskTheWindowToLeaveIt() {
+        let archived = Self.sampleNote(title: "Old", archivedAt: Date())
+        let repository = SpyNoteRepository(loadedNotes: [Self.sampleNote(title: "Active"), archived])
+        let sut = NoteStore(repository: repository, reloadWidgetTimelines: {})
+        sut.enterTrash()
+
+        sut.permanentlyDeleteArchivedNote(archived.id)
+
+        #expect(sut.noteRevealCount == 0)
     }
 
     @Test func noteWithIDReturnsMatchingNote() throws {
@@ -681,6 +708,54 @@ struct NoteStoreTests {
         sut.addNote()
         await sut.flushPendingChanges()
         #expect(repository.savedNotes.isEmpty == false)
+    }
+
+    @Test func failedSaveIsReportedUntilASaveSucceeds() async {
+        let repository = SpyNoteRepository(
+            loadedNotes: [Self.sampleNote(title: "Keep")],
+            saveError: CheatSheetStorageError.noteEncodingFailed
+        )
+        let sut = NoteStore(repository: repository, reloadWidgetTimelines: {})
+        #expect(sut.saveFailureMessage == nil)
+
+        sut.addNote()
+        await sut.flushPendingChanges()
+        #expect(sut.saveFailureMessage != nil)
+
+        repository.saveError = nil
+        await sut.flushPendingChanges()
+        #expect(sut.saveFailureMessage == nil)
+    }
+
+    @Test func retryReopensARealStoreThatFailedToOpen() throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appending(path: "CheatSheetTests-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+
+        let storeURL = directory.appending(path: "notes.store")
+        try Data("not a database".utf8).write(to: storeURL)
+
+        let open: @Sendable () throws -> any CheatSheetNoteRepository = {
+            let schema = Schema([PersistedCheatSheetNote.self])
+            let configuration = ModelConfiguration(schema: schema, url: storeURL)
+            return SwiftDataCheatSheetNoteRepository(
+                container: try ModelContainer(for: schema, configurations: [configuration])
+            )
+        }
+        let sut = NoteStore(
+            repository: UnavailableCheatSheetNoteRepository(reopen: open),
+            reloadWidgetTimelines: {}
+        )
+        #expect(sut.isPersistenceSuspended)
+
+        try FileManager.default.removeItem(at: storeURL)
+        let note = Self.sampleNote(title: "On disk")
+        try open().saveNotes([note])
+        sut.retry()
+
+        #expect(sut.isPersistenceSuspended == false)
+        #expect(sut.notes.map(\.id) == [note.id])
     }
 
     private static func sampleNote(

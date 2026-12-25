@@ -32,6 +32,9 @@ final class NoteStore {
     }
     var searchText = ""
     var shouldRequestReview = false
+    /// Changes when a note is opened or created, so a window showing Trash can
+    /// leave it. Selection alone also changes during Trash actions.
+    private(set) var noteRevealCount = 0
     private(set) var persistenceStatus: PersistenceStatus = .ready
     private(set) var activeNotes: [CheatSheetNote] = []
     private(set) var archivedNotes: [CheatSheetNote] = []
@@ -184,9 +187,15 @@ final class NoteStore {
             tintHex: tintHex
         )
         notes.insert(note, at: 0)
-        selectedNoteID = note.id
+        revealNote(note.id)
         persistImmediately()
         return note.id
+    }
+
+    func revealNote(_ noteID: CheatSheetNote.ID) {
+        searchText = ""
+        selectedNoteID = noteID
+        noteRevealCount += 1
     }
 
     func note(with id: CheatSheetNote.ID) -> CheatSheetNote? {
@@ -292,6 +301,13 @@ final class NoteStore {
         saveTask?.cancel()
         saveTask = nil
         await persist(snapshot)
+    }
+
+    /// The error message when the latest save failed, so quitting can warn
+    /// that the recent edits exist only in memory.
+    var saveFailureMessage: String? {
+        guard case let .saveFailed(message) = persistenceStatus else { return nil }
+        return message
     }
 
     /// Re-reads the durable store after a failed load. On success the in-memory
