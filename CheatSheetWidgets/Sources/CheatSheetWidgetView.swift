@@ -26,10 +26,7 @@ struct CheatSheetWidgetView: View {
     }
 
     private func noteView(_ note: CheatSheetNote) -> some View {
-        let limit = family.lineLimit(for: fontSize)
-        let allLines = note.displayLinesBelowTitle
-        let shownLines = Array(allLines.prefix(limit))
-        let remainingCount = allLines.count - shownLines.count
+        let (shownLines, remainingCount) = note.displayLinesBelowTitle(limit: family.lineLimit(for: fontSize))
 
         return VStack(alignment: .leading, spacing: family.verticalSpacing) {
             header(title: note.displayTitle, systemImage: "text.page.fill", tint: note.tint, fontStyle: note.fontStyle)
