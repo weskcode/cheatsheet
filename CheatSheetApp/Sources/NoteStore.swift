@@ -303,6 +303,13 @@ final class NoteStore {
         await persist(snapshot)
     }
 
+    /// The error message when the latest save failed, so quitting can warn
+    /// that the recent edits exist only in memory.
+    var saveFailureMessage: String? {
+        guard case let .saveFailed(message) = persistenceStatus else { return nil }
+        return message
+    }
+
     /// Re-reads the durable store after a failed load. On success the in-memory
     /// notes are replaced and persistence resumes.
     func retryLoad() {

@@ -96,6 +96,16 @@ public extension String {
             .map { String($0.prefix(64)) }
     }
 
+    /// The Markdown body for Quick Capture text saved under `title`. A single
+    /// line becomes a heading and a list item.
+    func quickCaptureBody(title: String) -> String {
+        if contains(where: \.isNewline) || trimmingCharacters(in: .whitespaces).hasPrefix("#") {
+            return self
+        }
+
+        return "# \(title)\n\(parsedChecklistLine.isTask ? "" : "- ")\(self)"
+    }
+
     private static func isFenceOrRule(_ line: Substring) -> Bool {
         let line = line.trimmingCharacters(in: .whitespaces)
         // A one-line ```code``` span is content, not a fence.

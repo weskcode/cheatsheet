@@ -163,6 +163,22 @@ struct DisplayLineTests {
         #expect(text.quickCaptureTitle == title)
     }
 
+    @Test(arguments: [
+        ("milk", "- milk"),
+        ("- milk", "- milk"),
+        ("* milk", "* milk"),
+        ("- [ ] milk", "- [ ] milk"),
+        ("[x] milk", "[x] milk"),
+    ])
+    func quickCaptureBodyAddsOneListMarker(text: String, line: String) {
+        #expect(text.quickCaptureBody(title: "Note") == "# Note\n\(line)")
+    }
+
+    @Test(arguments: ["# Heading", "one\ntwo"])
+    func quickCaptureBodyKeepsHeadingsAndMultipleLines(text: String) {
+        #expect(text.quickCaptureBody(title: "Note") == text)
+    }
+
     @Test func quickCaptureTitleIsNilForMarkersOnlyAndCappedAt64() {
         #expect("- [ ] \n# ".quickCaptureTitle == nil)
         #expect(String(repeating: "a", count: 80).quickCaptureTitle?.count == 64)

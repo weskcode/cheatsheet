@@ -171,7 +171,7 @@ struct MenuBarQuickAccessView: View {
         let title = Self.title(for: text)
         store.addNote(
             title: title,
-            body: Self.body(for: text, title: title),
+            body: text.quickCaptureBody(title: title),
             tintHex: CheatSheetPalette.cyan.rawValue
         )
         quickCaptureText = ""
@@ -185,14 +185,6 @@ struct MenuBarQuickAccessView: View {
     private static func title(for text: String) -> String {
         text.quickCaptureTitle
             ?? String(localized: "menuBar.quickCapture.defaultTitle", defaultValue: "Quick Note")
-    }
-
-    private static func body(for text: String, title: String) -> String {
-        if text.contains(where: \.isNewline) || text.trimmingCharacters(in: .whitespaces).hasPrefix("#") {
-            return text
-        }
-
-        return "# \(title)\n- \(text)"
     }
 }
 

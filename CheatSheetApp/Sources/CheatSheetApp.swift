@@ -13,9 +13,28 @@ final class CheatSheetAppDelegate: NSObject, NSApplicationDelegate {
         guard let store else { return .terminateNow }
         Task {
             await store.flushPendingChanges()
-            NSApplication.shared.reply(toApplicationShouldTerminate: true)
+            let shouldQuit = store.saveFailureMessage.map(Self.confirmQuit) ?? true
+            NSApplication.shared.reply(toApplicationShouldTerminate: shouldQuit)
         }
         return .terminateLater
+    }
+
+    private static func confirmQuit(afterSaveFailure message: String) -> Bool {
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = String(localized: "persistence.title.saveFailed", defaultValue: "Changes are not being saved")
+        alert.informativeText = String(
+            localized: "persistence.saveFailed.suffix",
+            defaultValue: "\(message) Recent edits are only in memory."
+        )
+        // AppKit only assigns Escape by itself when it recognizes the button title.
+        alert.addButton(withTitle: String(localized: "persistence.quit.cancel", defaultValue: "Cancel"))
+            .keyEquivalent = "\u{1b}"
+        alert.addButton(withTitle: String(localized: "persistence.quit.anyway", defaultValue: "Quit Anyway"))
+            .hasDestructiveAction = true
+        // A Dock or logout quit can arrive while another app is in front.
+        NSApp.activate(ignoringOtherApps: true)
+        return alert.runModal() == .alertSecondButtonReturn
     }
 }
 #endif

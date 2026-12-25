@@ -1,10 +1,14 @@
 # CheatSheet 1.2: Release Checklist
 
-Master index for shipping 1.2. The submitted builds are macOS **39** and
-iOS **42**, both from `4bef828`. Xcode Cloud assigns these build numbers
-independently of the repository build setting. iOS 1.2 (build 42) was
-rejected under Guideline 2.1 and needs a new build; Mac 1.2 (build 39) is live.
-The next Mac release is 1.2.1. Both use manual release.
+Master index for shipping 1.2. State on 2026-12-24:
+
+- iOS 1.2 has build 71 attached and is not yet submitted.
+- Mac 1.2.1 (build 70) is live.
+- Mac 1.2.2 (build 71) is approved and waits for a manual release.
+
+Both platforms use manual release. History: the first submitted builds were
+macOS **39** and iOS **42**, both from `4bef828`. iOS build 42 was rejected
+under Guideline 2.1. Mac 1.2 (build 39) shipped first.
 
 ## Documents in this release kit
 
