@@ -636,7 +636,7 @@ struct NoteStoreTests {
 
     @Test func everydaySearchDoesNotAskFoundation() {
         let title = SearchCountingString(counting: "Docker notes")
-        let repository = SpyNoteRepository(loadedNotes: [Self.sampleNote(title: title as String)])
+        let repository = SpyNoteRepository(loadedNotes: [Self.note(countingSearchesIn: title)])
         let sut = NoteStore(repository: repository, reloadWidgetTimelines: {})
 
         sut.searchText = "missing"
@@ -653,8 +653,8 @@ struct NoteStoreTests {
         let active = SearchCountingString(counting: "Caf\u{E9}")
         let archived = SearchCountingString(counting: "Trashed caf\u{E9}")
         let repository = SpyNoteRepository(loadedNotes: [
-            Self.sampleNote(title: active as String),
-            CheatSheetNote(title: archived as String, body: "", archivedAt: .now)
+            Self.note(countingSearchesIn: active),
+            Self.note(countingSearchesIn: archived, archivedAt: .now)
         ])
         let sut = NoteStore(repository: repository, reloadWidgetTimelines: {})
         // Foundation answers a query with an accent, so each scan is counted.
@@ -800,6 +800,13 @@ struct NoteStoreTests {
             updatedAt: Date(timeIntervalSince1970: 1),
             archivedAt: archivedAt
         )
+    }
+
+    /// Sets the title after `init`, which may copy its text and lose the counter.
+    private static func note(countingSearchesIn title: SearchCountingString, archivedAt: Date? = nil) -> CheatSheetNote {
+        var note = CheatSheetNote(title: "", body: "", archivedAt: archivedAt)
+        note.title = title as String
+        return note
     }
 }
 
