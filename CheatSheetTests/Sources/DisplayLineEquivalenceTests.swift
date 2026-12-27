@@ -120,9 +120,12 @@ struct DisplayLineCostTests {
 
     private func unitsRead(lineCount: Int, _ body: (CheatSheetNote) -> Void) -> Int {
         let text = ReadCountingString.make("# Title\n" + String(repeating: line, count: lineCount))
-        let note = CheatSheetNote(title: "Title", body: text as String)
+        var note = CheatSheetNote(title: "Title", body: "")
+        // The initializer may copy the text, and a copy counts no reads.
+        note.body = text as String
         text.unitsRead = 0
         body(note)
+        #expect(text.unitsRead > 0)
         return text.unitsRead
     }
 }
