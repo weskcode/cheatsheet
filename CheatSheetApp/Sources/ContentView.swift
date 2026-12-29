@@ -387,11 +387,9 @@ private struct CompactNoteListView: View {
     let isShowingTrash: Bool
     let addAction: () -> Void
 
-    private var notes: [CheatSheetNote] {
-        isShowingTrash ? store.filteredArchivedNotes : store.filteredNotes
-    }
-
     var body: some View {
+        let notes = isShowingTrash ? store.filteredArchivedNotes : store.filteredNotes
+
         Group {
             if notes.isEmpty {
                 emptyState

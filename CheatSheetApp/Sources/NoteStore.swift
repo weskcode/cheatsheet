@@ -33,8 +33,12 @@ final class NoteStore {
     var searchText = ""
     var shouldRequestReview = false
     private(set) var persistenceStatus: PersistenceStatus = .ready
-    private(set) var activeNotes: [CheatSheetNote] = []
-    private(set) var archivedNotes: [CheatSheetNote] = []
+    private(set) var activeNotes: [CheatSheetNote] = [] {
+        didSet { activeSearch = nil }
+    }
+    private(set) var archivedNotes: [CheatSheetNote] = [] {
+        didSet { archivedSearch = nil }
+    }
     /// Changes only when a note is added, removed, pinned, trashed, or restored,
     /// so views can check membership without depending on every keystroke.
     private(set) var activeNoteIDs: Set<CheatSheetNote.ID> = []
@@ -54,6 +58,8 @@ final class NoteStore {
     @ObservationIgnored
     private let now: () -> Date
     @ObservationIgnored
+    private let locale: () -> Locale
+    @ObservationIgnored
     private let persistenceWorker: NotePersistenceWorker
     @ObservationIgnored
     private var lastReloadedWidgetNote: CheatSheetNote?
@@ -68,15 +74,28 @@ final class NoteStore {
     private var saveGeneration = 0
     @ObservationIgnored
     private var isApplyingContentEdit = false
+    @ObservationIgnored
+    private var activeSearch: CompletedSearch?
+    @ObservationIgnored
+    private var archivedSearch: CompletedSearch?
+
+    /// The last search result. Any change to the notes it came from discards it.
+    private struct CompletedSearch {
+        let query: String
+        let locale: Locale
+        let results: [CheatSheetNote]
+    }
 
     init(
         repository: any CheatSheetNoteRepository = CheatSheetNoteRepositoryFactory.live(),
         reloadWidgetTimelines: @escaping () -> Void = { WidgetCenter.shared.reloadAllTimelines() },
-        now: @escaping () -> Date = Date.init
+        now: @escaping () -> Date = Date.init,
+        locale: @escaping () -> Locale = { .current }
     ) {
         self.repository = repository
         self.reloadWidgetTimelines = reloadWidgetTimelines
         self.now = now
+        self.locale = locale
         persistenceWorker = NotePersistenceWorker(repository: repository)
 
         let storedNotes: [CheatSheetNote]
@@ -108,23 +127,29 @@ final class NoteStore {
     }
 
     var filteredNotes: [CheatSheetNote] {
-        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !query.isEmpty else { return activeNotes }
-
-        return activeNotes.filter { note in
-            note.title.localizedCaseInsensitiveContains(query)
-            || note.body.localizedCaseInsensitiveContains(query)
-        }
+        filter(activeNotes, reusing: &activeSearch)
     }
 
     var filteredArchivedNotes: [CheatSheetNote] {
-        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !query.isEmpty else { return archivedNotes }
+        filter(archivedNotes, reusing: &archivedSearch)
+    }
 
-        return archivedNotes.filter { note in
-            note.title.localizedCaseInsensitiveContains(query)
-            || note.body.localizedCaseInsensitiveContains(query)
+    private func filter(_ notes: [CheatSheetNote], reusing search: inout CompletedSearch?) -> [CheatSheetNote] {
+        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !query.isEmpty else {
+            search = nil
+            return notes
         }
+
+        let locale = locale()
+        if let search, search.query.utf8.elementsEqual(query.utf8), search.locale == locale {
+            return search.results
+        }
+
+        let matcher = NoteSearchMatcher(query: query, locale: locale)
+        let results = notes.filter { matcher.matches($0.title) || matcher.matches($0.body) }
+        search = CompletedSearch(query: query, locale: locale, results: results)
+        return results
     }
 
     var selectedNote: CheatSheetNote? {

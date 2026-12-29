@@ -699,6 +699,109 @@ struct NoteStoreTests {
         #expect(sut.activeNotes.count == 500)
     }
 
+    @Test func everydaySearchDoesNotAskFoundation() {
+        let title = SearchCountingString(counting: "Docker notes")
+        let repository = SpyNoteRepository(loadedNotes: [Self.note(countingSearchesIn: title)])
+        let sut = NoteStore(repository: repository, reloadWidgetTimelines: {})
+
+        sut.searchText = "missing"
+        #expect(sut.filteredNotes.isEmpty)
+        sut.searchText = "NOTES"
+        #expect(sut.filteredNotes.count == 1)
+        #expect(title.searchCount == 0)
+
+        #expect((title as String).localizedCaseInsensitiveContains("NOTES"))
+        #expect(title.searchCount == 1)
+    }
+
+    @Test func repeatedSearchReadsDoNotScanAgain() {
+        let active = SearchCountingString(counting: "Caf\u{E9}")
+        let archived = SearchCountingString(counting: "Trashed caf\u{E9}")
+        let repository = SpyNoteRepository(loadedNotes: [
+            Self.note(countingSearchesIn: active),
+            Self.note(countingSearchesIn: archived, archivedAt: .now)
+        ])
+        let sut = NoteStore(repository: repository, reloadWidgetTimelines: {})
+        // Foundation answers a query with an accent, so each scan is counted.
+        sut.searchText = "caf\u{E9}"
+
+        for _ in 0..<3 {
+            #expect(sut.filteredNotes.count == 1)
+            #expect(sut.filteredArchivedNotes.count == 1)
+        }
+
+        #expect(active.searchCount == 1)
+        #expect(archived.searchCount == 1)
+    }
+
+    @Test func searchResultsFollowEveryNoteAndQueryChange() throws {
+        let firstID = try #require(UUID(uuidString: "00000000-0000-0000-0000-000000000b01"))
+        let secondID = try #require(UUID(uuidString: "00000000-0000-0000-0000-000000000b02"))
+        let repository = SpyNoteRepository(loadedNotes: [
+            CheatSheetNote(id: firstID, title: "First", body: "needle"),
+            CheatSheetNote(id: secondID, title: "Second", body: "hay")
+        ])
+        let sut = NoteStore(repository: repository, reloadWidgetTimelines: {})
+        sut.searchText = "needle"
+        #expect(sut.filteredNotes.map(\.id) == [firstID])
+
+        let second = try #require(sut.binding(for: secondID))
+        second.wrappedValue.body = "hay needle"
+        #expect(sut.filteredNotes.map(\.id) == [firstID, secondID])
+        #expect(sut.filteredNotes.last?.body == "hay needle")
+
+        sut.setPinned(secondID)
+        #expect(sut.filteredNotes.map(\.id) == [secondID, firstID])
+
+        #expect(sut.filteredArchivedNotes.isEmpty)
+        sut.archiveNote(firstID)
+        #expect(sut.filteredNotes.map(\.id) == [secondID])
+        #expect(sut.filteredArchivedNotes.map(\.id) == [firstID])
+
+        sut.permanentlyDeleteArchivedNote(firstID)
+        #expect(sut.filteredArchivedNotes.isEmpty)
+
+        sut.searchText = " NEEDLE\n"
+        #expect(sut.filteredNotes.map(\.id) == [secondID])
+        sut.searchText = "nothing"
+        #expect(sut.filteredNotes.isEmpty)
+        sut.searchText = " \n"
+        #expect(sut.filteredNotes.map(\.id) == [secondID])
+    }
+
+    @Test func searchRunsAgainAfterTheLocaleChanges() {
+        let region = TestLocale(identifier: "en_US")
+        let repository = SpyNoteRepository(loadedNotes: [Self.sampleNote(title: "GIT")])
+        let sut = NoteStore(repository: repository, reloadWidgetTimelines: {}, locale: { region.locale })
+        sut.searchText = "git"
+        #expect(sut.filteredNotes.count == 1)
+
+        region.locale = Locale(identifier: "tr_TR")
+        #expect(sut.filteredNotes.isEmpty)
+    }
+
+    @Test func cachedSearchStillNotifiesObservers() throws {
+        let noteID = try #require(UUID(uuidString: "00000000-0000-0000-0000-000000000b03"))
+        let repository = SpyNoteRepository(loadedNotes: [CheatSheetNote(id: noteID, title: "Needle", body: "")])
+        let sut = NoteStore(repository: repository, reloadWidgetTimelines: {})
+        sut.searchText = "needle"
+        _ = sut.filteredNotes
+
+        func isNotified(by change: () throws -> Void) rethrows -> Bool {
+            let didChange = ObservationFlag()
+            withObservationTracking {
+                _ = sut.filteredNotes
+            } onChange: {
+                didChange.set()
+            }
+            try change()
+            return didChange.value
+        }
+
+        #expect(try isNotified { try #require(sut.binding(for: noteID)).wrappedValue.body = "x" })
+        #expect(isNotified { sut.searchText = "need" })
+    }
+
     @Test func failedLoadStartsEmptyAndSuspendsPersistence() {
         let repository = SpyNoteRepository(
             loadedNotes: [Self.sampleNote(title: "Real")],
@@ -762,6 +865,13 @@ struct NoteStoreTests {
             updatedAt: Date(timeIntervalSince1970: 1),
             archivedAt: archivedAt
         )
+    }
+
+    /// Sets the title after `init`, which may copy its text and lose the counter.
+    private static func note(countingSearchesIn title: SearchCountingString, archivedAt: Date? = nil) -> CheatSheetNote {
+        var note = CheatSheetNote(title: "", body: "", archivedAt: archivedAt)
+        note.title = title as String
+        return note
     }
 }
 
@@ -834,6 +944,45 @@ private final class ObservationFlag: @unchecked Sendable {
 
     func set() {
         lock.withLock { isSet = true }
+    }
+}
+
+/// Counts the Foundation searches that run on a string bridged from it.
+private final class SearchCountingString: NSString, @unchecked Sendable {
+    private var text: NSString = ""
+    private(set) var searchCount = 0
+
+    convenience init(counting text: String) {
+        self.init()
+        self.text = text as NSString
+    }
+
+    override var length: Int { text.length }
+
+    override func character(at index: Int) -> unichar {
+        text.character(at: index)
+    }
+
+    override func copy(with zone: NSZone? = nil) -> Any {
+        self
+    }
+
+    override func range(
+        of searchString: String,
+        options mask: NSString.CompareOptions = [],
+        range searchRange: NSRange,
+        locale: Locale?
+    ) -> NSRange {
+        searchCount += 1
+        return super.range(of: searchString, options: mask, range: searchRange, locale: locale)
+    }
+}
+
+private final class TestLocale {
+    var locale: Locale
+
+    init(identifier: String) {
+        locale = Locale(identifier: identifier)
     }
 }
 
