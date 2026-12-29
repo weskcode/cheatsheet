@@ -543,6 +543,102 @@ struct NoteStoreTests {
         #expect(sut.selectedNoteIsActive == false)
     }
 
+    @Test func typingDoesNotChangeTheListOfNoteIDs() throws {
+        let notes = (0..<50).map { Self.sampleNote(title: "Note \($0)") }
+        let sut = NoteStore(repository: SpyNoteRepository(loadedNotes: notes), reloadWidgetTimelines: {})
+        #expect(sut.filteredNoteIDs == notes.map(\.id))
+
+        let binding = try #require(sut.binding(for: notes[30].id))
+        let editChangedIDs = ObservationFlag()
+        withObservationTracking {
+            _ = sut.filteredNoteIDs
+        } onChange: {
+            editChangedIDs.set()
+        }
+        binding.wrappedValue.body = "- typed"
+        binding.wrappedValue.title = "Typed"
+        #expect(editChangedIDs.value == false)
+        #expect(sut.filteredNoteIDs == notes.map(\.id))
+        #expect(sut.note(with: notes[30].id)?.body == "- typed")
+        #expect(sut.activeNotes[30].title == "Typed")
+
+        let pinChangedIDs = ObservationFlag()
+        withObservationTracking {
+            _ = sut.filteredNoteIDs
+        } onChange: {
+            pinChangedIDs.set()
+        }
+        binding.wrappedValue.isPinned = true
+        #expect(pinChangedIDs.value)
+        #expect(sut.filteredNoteIDs.first == notes[30].id)
+    }
+
+    @Test func rowObserversSeeEditsToTheirNote() throws {
+        let note = Self.sampleNote(title: "Row")
+        let sut = NoteStore(repository: SpyNoteRepository(loadedNotes: [note]), reloadWidgetTimelines: {})
+        let binding = try #require(sut.binding(for: note.id))
+        let didChange = ObservationFlag()
+        withObservationTracking {
+            _ = sut.note(with: note.id)
+        } onChange: {
+            didChange.set()
+        }
+
+        binding.wrappedValue.body = "- edited"
+
+        #expect(didChange.value)
+    }
+
+    @Test(arguments: ["", "  ", "docker", "no match"])
+    func filteredNoteIDsMatchFilteredNotes(searchText: String) throws {
+        let notes = ["Docker", "Git", "Vim"].map { Self.sampleNote(title: $0, isPinned: $0 == "Vim") }
+        let sut = NoteStore(repository: SpyNoteRepository(loadedNotes: notes), reloadWidgetTimelines: {})
+        sut.searchText = searchText
+        #expect(sut.filteredNoteIDs == sut.filteredNotes.map(\.id))
+
+        try #require(sut.binding(for: notes[1].id)).wrappedValue.body = "docker run"
+
+        #expect(sut.filteredNoteIDs == sut.filteredNotes.map(\.id))
+        #expect(sut.filteredNoteIDs.contains(notes[1].id) == (searchText != "no match"))
+    }
+
+    @Test func lookupsFollowNotesThroughEveryReorder() throws {
+        let notes = (0..<6).map { Self.sampleNote(title: "Note \($0)") }
+        let repository = SpyNoteRepository(loadedNotes: notes)
+        let sut = NoteStore(repository: repository, reloadWidgetTimelines: {})
+        func expectOwnNotes(_ missingIDs: [CheatSheetNote.ID] = [], sourceLocation: SourceLocation = #_sourceLocation) {
+            for note in sut.notes {
+                #expect(sut.note(with: note.id) == note, sourceLocation: sourceLocation)
+                #expect(sut.binding(for: note.id)?.wrappedValue == (note.isArchived ? nil : note), sourceLocation: sourceLocation)
+            }
+            for id in missingIDs {
+                #expect(sut.note(with: id) == nil, sourceLocation: sourceLocation)
+                #expect(sut.binding(for: id) == nil, sourceLocation: sourceLocation)
+            }
+            #expect(sut.filteredNoteIDs == sut.activeNotes.map(\.id), sourceLocation: sourceLocation)
+        }
+        let staleBinding = try #require(sut.binding(for: notes[2].id))
+
+        expectOwnNotes([UUID()])
+        sut.addNote()
+        expectOwnNotes()
+        try #require(sut.binding(for: notes[4].id)).wrappedValue.isPinned = true
+        expectOwnNotes()
+        sut.archiveNote(notes[2].id)
+        expectOwnNotes()
+        sut.permanentlyDeleteArchivedNote(notes[2].id)
+        expectOwnNotes([notes[2].id])
+
+        staleBinding.wrappedValue.body = "- late write"
+        #expect(staleBinding.wrappedValue.id == notes[2].id)
+        expectOwnNotes([notes[2].id])
+
+        repository.loadedNotes = [notes[5], notes[0]]
+        sut.retryLoad()
+        #expect(sut.notes.map(\.id) == [notes[5].id, notes[0].id])
+        expectOwnNotes([notes[1].id, notes[4].id])
+    }
+
     @Test func workerDropsSnapshotOlderThanOneAlreadyStarted() async throws {
         let repository = SpyNoteRepository(loadedNotes: [])
         let worker = NotePersistenceWorker(repository: repository)

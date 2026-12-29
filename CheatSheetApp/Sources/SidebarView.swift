@@ -6,10 +6,9 @@ struct SidebarView: View {
     let isShowingTrash: Bool
 
     var body: some View {
-        let notes = isShowingTrash ? store.filteredArchivedNotes : store.filteredNotes
-
         List(selection: $store.selectedNoteID) {
             if isShowingTrash {
+                let notes = store.filteredArchivedNotes
                 Section("Trash") {
                     if notes.isEmpty {
                         Text("Trash is empty")
@@ -23,9 +22,9 @@ struct SidebarView: View {
                 }
             } else {
                 Section("Notes") {
-                    ForEach(notes) { note in
-                        SidebarNoteRow(note: note)
-                            .tag(note.id)
+                    ForEach(store.filteredNoteIDs, id: \.self) { noteID in
+                        StoredNoteRow(store: store, noteID: noteID, isArchived: false)
+                            .tag(noteID)
                     }
                 }
             }
