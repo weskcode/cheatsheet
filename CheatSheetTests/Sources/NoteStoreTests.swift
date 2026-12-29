@@ -596,6 +596,71 @@ struct NoteStoreTests {
         #expect(Array(savedBody.utf8) == Array("- cafe\u{301}".utf8))
     }
 
+    @Test(arguments: [
+        "caf\u{E9} \u{F1}and\u{FA} \u{FC}ber",
+        "cafe\u{301} n\u{303}andu\u{301}",
+        "caf\u{E9} one\r\ntwo\rthree\n",
+        "\u{1F468}\u{200D}\u{1F469}\u{200D}\u{1F467} \u{1F1EA}\u{1F1F8} \u{1F469}\u{1F3FD}\u{200D}\u{1F4BB}",
+        "caf\u{E9}\0after nul",
+        "\u{65E5}\u{672C}\u{8A9E} \u{1112}\u{1161}\u{11AB} \u{FEFF}\u{200B}\u{2028}"
+    ])
+    func typedTextIsStoredAsNativeTextWithTheSameScalars(text: String) async throws {
+        let noteID = try #require(UUID(uuidString: "00000000-0000-0000-0000-000000000a61"))
+        let repository = SpyNoteRepository(loadedNotes: [Self.sampleNote(id: noteID, title: "Draft")])
+        let sut = NoteStore(repository: repository, reloadWidgetTimelines: {})
+        let binding = try #require(sut.binding(for: noteID))
+
+        binding.wrappedValue.title = try Self.bridgedText(text)
+        binding.wrappedValue.body = try Self.bridgedText("- \(text)")
+        await sut.flushPendingChanges()
+
+        let savedNote = try #require(repository.savedNotes.last?.first)
+        for note in [try #require(sut.note(with: noteID)), try #require(sut.activeNotes.first), savedNote] {
+            #expect(note.title.isContiguousUTF8)
+            #expect(note.body.isContiguousUTF8)
+            #expect(Array(note.title.unicodeScalars) == Array(text.unicodeScalars))
+            #expect(Array(note.body.unicodeScalars) == Array("- \(text)".unicodeScalars))
+        }
+    }
+
+    @Test func quickCaptureTextIsStoredAsNativeText() throws {
+        let sut = NoteStore(repository: SpyNoteRepository(loadedNotes: []), reloadWidgetTimelines: {})
+        let text = "caf\u{E9}\r\ncafe\u{301}"
+
+        sut.addNote(title: try Self.bridgedText(text), body: try Self.bridgedText(text))
+
+        let note = try #require(sut.notes.first)
+        #expect(note.title.isContiguousUTF8)
+        #expect(note.body.isContiguousUTF8)
+        #expect(Array(note.title.unicodeScalars) == Array(text.unicodeScalars))
+        #expect(Array(note.body.unicodeScalars) == Array(text.unicodeScalars))
+    }
+
+    @Test(arguments: [0xD83D, 0xDE00] as [unichar])
+    func unpairedSurrogateDoesNotStopTheSave(surrogate: unichar) async throws {
+        let noteID = try #require(UUID(uuidString: "00000000-0000-0000-0000-000000000a62"))
+        let repository = SwiftDataCheatSheetNoteRepository(
+            container: try SwiftDataCheatSheetNoteRepository.makeInMemoryContainer()
+        )
+        try repository.saveNotes([Self.sampleNote(id: noteID, title: "Draft")])
+        let sut = NoteStore(repository: repository, reloadWidgetTimelines: {})
+        let binding = try #require(sut.binding(for: noteID))
+        let units = Array("caf\u{E9} ".utf16) + [surrogate] + Array(" end".utf16)
+
+        binding.wrappedValue.body = NSString(characters: units, length: units.count) as String
+        await sut.flushPendingChanges()
+
+        #expect(sut.persistenceStatus.isFailure == false)
+        #expect(try repository.loadNotes().map(\.body) == ["caf\u{E9} \u{FFFD} end"])
+    }
+
+    /// Text in the form that a text field or text editor sends.
+    private static func bridgedText(_ text: String) throws -> String {
+        let bridged = NSString(string: text) as String
+        try #require(!bridged.isContiguousUTF8)
+        return bridged
+    }
+
     @Test func pinningTheOnlyPinnedNoteAgainDoesNotSave() async throws {
         let pinnedID = try #require(UUID(uuidString: "00000000-0000-0000-0000-000000000a31"))
         let otherID = try #require(UUID(uuidString: "00000000-0000-0000-0000-000000000a32"))
