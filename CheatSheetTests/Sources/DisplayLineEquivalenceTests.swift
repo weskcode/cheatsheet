@@ -33,7 +33,9 @@ struct DisplayLineEquivalenceTests {
     private func expectMatchesReference(_ body: String) {
         // Text from Core Data or a text view can be a bridged NSString without UTF-8 storage.
         for body in [body, ReadCountingString.make(body) as String] {
-            let note = CheatSheetNote(title: "Title", body: body)
+            var note = CheatSheetNote(title: "Title", body: "")
+            note.body = body
+            #expect(note.body.isContiguousUTF8 == body.isContiguousUTF8)
             let lines = referenceLines(body)
             let linesBelowTitle = referenceLinesBelowTitle(note)
 

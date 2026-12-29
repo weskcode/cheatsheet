@@ -602,6 +602,24 @@ struct NoteStoreTests {
         #expect(sut.filteredNoteIDs.contains(notes[1].id) == (searchText != "no match"))
     }
 
+    @Test func cachedSearchAndRowPreviewFollowBridgedEdits() throws {
+        let note = CheatSheetNote(title: "Draft", body: "- needle")
+        let sut = NoteStore(repository: SpyNoteRepository(loadedNotes: [note]), reloadWidgetTimelines: {})
+        let binding = try #require(sut.binding(for: note.id))
+        sut.searchText = "needle"
+        #expect(sut.filteredNoteIDs == [note.id])
+
+        binding.wrappedValue.body = try Self.bridgedText("# Draft\r\n- café")
+        #expect(sut.filteredNoteIDs.isEmpty)
+        #expect(sut.note(with: note.id)?.previewLine == "café")
+
+        binding.wrappedValue.body = try Self.bridgedText("# Draft\r\n- café needle")
+        #expect(sut.filteredNoteIDs == [note.id])
+        let match = try #require(sut.filteredNotes.first)
+        #expect(match.body.isContiguousUTF8)
+        #expect(match.previewLine == "café needle")
+    }
+
     @Test func lookupsFollowNotesThroughEveryReorder() throws {
         let notes = (0..<6).map { Self.sampleNote(title: "Note \($0)") }
         let repository = SpyNoteRepository(loadedNotes: notes)
