@@ -44,6 +44,14 @@ public struct CheatSheetNote: Codable, Identifiable, Equatable, Sendable {
         self.isPinned = isPinned
         self.updatedAt = updatedAt
         self.archivedAt = archivedAt
+        makeTextNative()
+    }
+
+    /// Text fields give bridged `NSString` text. Each comparison of that text
+    /// is slow, and Core Data cannot save it if it has an unpaired surrogate.
+    public mutating func makeTextNative() {
+        title.makeContiguousUTF8()
+        body.makeContiguousUTF8()
     }
 
     private enum CodingKeys: String, CodingKey {

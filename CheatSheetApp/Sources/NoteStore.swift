@@ -33,11 +33,20 @@ final class NoteStore {
     var searchText = ""
     var shouldRequestReview = false
     private(set) var persistenceStatus: PersistenceStatus = .ready
-    private(set) var activeNotes: [CheatSheetNote] = []
-    private(set) var archivedNotes: [CheatSheetNote] = []
+    private(set) var activeNotes: [CheatSheetNote] = [] {
+        didSet { activeSearch = nil }
+    }
+    private(set) var archivedNotes: [CheatSheetNote] = [] {
+        didSet { archivedSearch = nil }
+    }
     /// Changes only when a note is added, removed, pinned, trashed, or restored,
     /// so views can check membership without depending on every keystroke.
     private(set) var activeNoteIDs: Set<CheatSheetNote.ID> = []
+    /// The ids of `activeNotes` in order. Like `activeNoteIDs`, it does not change on a keystroke.
+    private(set) var activeNoteOrder: [CheatSheetNote.ID] = []
+    /// Positions in `notes`. Read it through `noteIndex(for:)`, which checks each position.
+    @ObservationIgnored
+    private var noteIndexes: [CheatSheetNote.ID: Int] = [:]
 
     var selectedNoteID: CheatSheetNote.ID? {
         didSet {
@@ -54,6 +63,8 @@ final class NoteStore {
     @ObservationIgnored
     private let now: () -> Date
     @ObservationIgnored
+    private let locale: () -> Locale
+    @ObservationIgnored
     private let persistenceWorker: NotePersistenceWorker
     @ObservationIgnored
     private var lastReloadedWidgetNote: CheatSheetNote?
@@ -68,15 +79,28 @@ final class NoteStore {
     private var saveGeneration = 0
     @ObservationIgnored
     private var isApplyingContentEdit = false
+    @ObservationIgnored
+    private var activeSearch: CompletedSearch?
+    @ObservationIgnored
+    private var archivedSearch: CompletedSearch?
+
+    /// The last search result. Any change to the notes it came from discards it.
+    private struct CompletedSearch {
+        let query: String
+        let locale: Locale
+        let results: [CheatSheetNote]
+    }
 
     init(
         repository: any CheatSheetNoteRepository = CheatSheetNoteRepositoryFactory.live(),
         reloadWidgetTimelines: @escaping () -> Void = { WidgetCenter.shared.reloadAllTimelines() },
-        now: @escaping () -> Date = Date.init
+        now: @escaping () -> Date = Date.init,
+        locale: @escaping () -> Locale = { .current }
     ) {
         self.repository = repository
         self.reloadWidgetTimelines = reloadWidgetTimelines
         self.now = now
+        self.locale = locale
         persistenceWorker = NotePersistenceWorker(repository: repository)
 
         let storedNotes: [CheatSheetNote]
@@ -108,28 +132,34 @@ final class NoteStore {
     }
 
     var filteredNotes: [CheatSheetNote] {
-        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !query.isEmpty else { return activeNotes }
-
-        return activeNotes.filter { note in
-            note.title.localizedCaseInsensitiveContains(query)
-            || note.body.localizedCaseInsensitiveContains(query)
-        }
+        filter(activeNotes, reusing: &activeSearch)
     }
 
     var filteredArchivedNotes: [CheatSheetNote] {
-        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !query.isEmpty else { return archivedNotes }
+        filter(archivedNotes, reusing: &archivedSearch)
+    }
 
-        return archivedNotes.filter { note in
-            note.title.localizedCaseInsensitiveContains(query)
-            || note.body.localizedCaseInsensitiveContains(query)
+    private func filter(_ notes: [CheatSheetNote], reusing search: inout CompletedSearch?) -> [CheatSheetNote] {
+        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !query.isEmpty else {
+            search = nil
+            return notes
         }
+
+        let locale = locale()
+        if let search, search.query.utf8.elementsEqual(query.utf8), search.locale == locale {
+            return search.results
+        }
+
+        let matcher = NoteSearchMatcher(query: query, locale: locale)
+        let results = notes.filter { matcher.matches($0.title) || matcher.matches($0.body) }
+        search = CompletedSearch(query: query, locale: locale, results: results)
+        return results
     }
 
     var selectedNote: CheatSheetNote? {
         guard let selectedNoteID else { return nil }
-        return notes.first { $0.id == selectedNoteID }
+        return note(with: selectedNoteID)
     }
 
     var selectedNoteIsActive: Bool {
@@ -137,17 +167,25 @@ final class NoteStore {
         return activeNoteIDs.contains(selectedNoteID)
     }
 
+    /// The ids of `filteredNotes`. Without a search it reads only the order,
+    /// so a keystroke does not make a list compare every note.
+    var filteredNoteIDs: [CheatSheetNote.ID] {
+        let hasQuery = !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        return hasQuery ? filteredNotes.map(\.id) : activeNoteOrder
+    }
+
     func binding(for id: CheatSheetNote.ID) -> Binding<CheatSheetNote>? {
-        guard let initialNote = notes.first(where: { $0.id == id && !$0.isArchived }) else { return nil }
+        guard let initialNote = note(with: id), !initialNote.isArchived else { return nil }
 
         return Binding {
-            self.notes.first { $0.id == id } ?? initialNote
+            self.note(with: id) ?? initialNote
         } set: { updatedNote in
-            guard let index = self.notes.firstIndex(where: { $0.id == id }) else { return }
+            guard let index = self.noteIndex(for: id) else { return }
             let previousNote = self.notes[index]
-            // SwiftUI can write a binding without changing it; that is not an edit.
-            guard !updatedNote.isIdentical(to: previousNote) else { return }
             var note = updatedNote
+            note.makeTextNative()
+            // SwiftUI can write a binding without changing it; that is not an edit.
+            guard !note.isIdentical(to: previousNote) else { return }
             note.updatedAt = self.now()
             self.isApplyingContentEdit = true
             self.notes[index] = note
@@ -155,7 +193,7 @@ final class NoteStore {
 
             if note.isPinned != previousNote.isPinned || note.archivedAt != previousNote.archivedAt {
                 self.rebuildNoteCaches()
-            } else if let activeIndex = self.activeNotes.firstIndex(where: { $0.id == id }) {
+            } else if let activeIndex = self.activeNoteOrder.firstIndex(of: id) {
                 self.activeNotes[activeIndex] = note
             } else if let archivedIndex = self.archivedNotes.firstIndex(where: { $0.id == id }) {
                 self.archivedNotes[archivedIndex] = note
@@ -190,7 +228,15 @@ final class NoteStore {
     }
 
     func note(with id: CheatSheetNote.ID) -> CheatSheetNote? {
-        notes.first { $0.id == id }
+        noteIndex(for: id).map { notes[$0] }
+    }
+
+    private func noteIndex(for id: CheatSheetNote.ID) -> Int? {
+        let notes = notes
+        if let index = noteIndexes[id], notes.indices.contains(index), notes[index].id == id {
+            return index
+        }
+        return notes.firstIndex { $0.id == id }
     }
 
     func archiveSelectedNote() {
@@ -452,7 +498,9 @@ final class NoteStore {
 
     private func rebuildNoteCaches() {
         activeNotes = Self.sorted(notes.filter { !$0.isArchived })
-        activeNoteIDs = Set(activeNotes.map(\.id))
+        activeNoteOrder = activeNotes.map(\.id)
+        activeNoteIDs = Set(activeNoteOrder)
+        noteIndexes = Dictionary(zip(notes.lazy.map(\.id), notes.indices), uniquingKeysWith: { first, _ in first })
         archivedNotes = notes.filter(\.isArchived).sorted { lhs, rhs in
             (lhs.archivedAt ?? .distantPast) > (rhs.archivedAt ?? .distantPast)
         }
@@ -471,7 +519,7 @@ final class NoteStore {
     }
 
     private func ensureSelectionIsValid() {
-        guard let selectedNoteID, notes.contains(where: { $0.id == selectedNoteID }) else {
+        guard let selectedNoteID, noteIndex(for: selectedNoteID) != nil else {
             selectedNoteID = activeNotes.first?.id ?? archivedNotes.first?.id
             return
         }

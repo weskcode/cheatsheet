@@ -543,6 +543,120 @@ struct NoteStoreTests {
         #expect(sut.selectedNoteIsActive == false)
     }
 
+    @Test func typingDoesNotChangeTheListOfNoteIDs() throws {
+        let notes = (0..<50).map { Self.sampleNote(title: "Note \($0)") }
+        let sut = NoteStore(repository: SpyNoteRepository(loadedNotes: notes), reloadWidgetTimelines: {})
+        #expect(sut.filteredNoteIDs == notes.map(\.id))
+
+        let binding = try #require(sut.binding(for: notes[30].id))
+        let editChangedIDs = ObservationFlag()
+        withObservationTracking {
+            _ = sut.filteredNoteIDs
+        } onChange: {
+            editChangedIDs.set()
+        }
+        binding.wrappedValue.body = "- typed"
+        binding.wrappedValue.title = "Typed"
+        #expect(editChangedIDs.value == false)
+        #expect(sut.filteredNoteIDs == notes.map(\.id))
+        #expect(sut.note(with: notes[30].id)?.body == "- typed")
+        #expect(sut.activeNotes[30].title == "Typed")
+
+        let pinChangedIDs = ObservationFlag()
+        withObservationTracking {
+            _ = sut.filteredNoteIDs
+        } onChange: {
+            pinChangedIDs.set()
+        }
+        binding.wrappedValue.isPinned = true
+        #expect(pinChangedIDs.value)
+        #expect(sut.filteredNoteIDs.first == notes[30].id)
+    }
+
+    @Test func rowObserversSeeEditsToTheirNote() throws {
+        let note = Self.sampleNote(title: "Row")
+        let sut = NoteStore(repository: SpyNoteRepository(loadedNotes: [note]), reloadWidgetTimelines: {})
+        let binding = try #require(sut.binding(for: note.id))
+        let didChange = ObservationFlag()
+        withObservationTracking {
+            _ = sut.note(with: note.id)
+        } onChange: {
+            didChange.set()
+        }
+
+        binding.wrappedValue.body = "- edited"
+
+        #expect(didChange.value)
+    }
+
+    @Test(arguments: ["", "  ", "docker", "no match"])
+    func filteredNoteIDsMatchFilteredNotes(searchText: String) throws {
+        let notes = ["Docker", "Git", "Vim"].map { Self.sampleNote(title: $0, isPinned: $0 == "Vim") }
+        let sut = NoteStore(repository: SpyNoteRepository(loadedNotes: notes), reloadWidgetTimelines: {})
+        sut.searchText = searchText
+        #expect(sut.filteredNoteIDs == sut.filteredNotes.map(\.id))
+
+        try #require(sut.binding(for: notes[1].id)).wrappedValue.body = "docker run"
+
+        #expect(sut.filteredNoteIDs == sut.filteredNotes.map(\.id))
+        #expect(sut.filteredNoteIDs.contains(notes[1].id) == (searchText != "no match"))
+    }
+
+    @Test func cachedSearchAndRowPreviewFollowBridgedEdits() throws {
+        let note = CheatSheetNote(title: "Draft", body: "- needle")
+        let sut = NoteStore(repository: SpyNoteRepository(loadedNotes: [note]), reloadWidgetTimelines: {})
+        let binding = try #require(sut.binding(for: note.id))
+        sut.searchText = "needle"
+        #expect(sut.filteredNoteIDs == [note.id])
+
+        binding.wrappedValue.body = try Self.bridgedText("# Draft\r\n- café")
+        #expect(sut.filteredNoteIDs.isEmpty)
+        #expect(sut.note(with: note.id)?.previewLine == "café")
+
+        binding.wrappedValue.body = try Self.bridgedText("# Draft\r\n- café needle")
+        #expect(sut.filteredNoteIDs == [note.id])
+        let match = try #require(sut.filteredNotes.first)
+        #expect(match.body.isContiguousUTF8)
+        #expect(match.previewLine == "café needle")
+    }
+
+    @Test func lookupsFollowNotesThroughEveryReorder() throws {
+        let notes = (0..<6).map { Self.sampleNote(title: "Note \($0)") }
+        let repository = SpyNoteRepository(loadedNotes: notes)
+        let sut = NoteStore(repository: repository, reloadWidgetTimelines: {})
+        func expectOwnNotes(_ missingIDs: [CheatSheetNote.ID] = [], sourceLocation: SourceLocation = #_sourceLocation) {
+            for note in sut.notes {
+                #expect(sut.note(with: note.id) == note, sourceLocation: sourceLocation)
+                #expect(sut.binding(for: note.id)?.wrappedValue == (note.isArchived ? nil : note), sourceLocation: sourceLocation)
+            }
+            for id in missingIDs {
+                #expect(sut.note(with: id) == nil, sourceLocation: sourceLocation)
+                #expect(sut.binding(for: id) == nil, sourceLocation: sourceLocation)
+            }
+            #expect(sut.filteredNoteIDs == sut.activeNotes.map(\.id), sourceLocation: sourceLocation)
+        }
+        let staleBinding = try #require(sut.binding(for: notes[2].id))
+
+        expectOwnNotes([UUID()])
+        sut.addNote()
+        expectOwnNotes()
+        try #require(sut.binding(for: notes[4].id)).wrappedValue.isPinned = true
+        expectOwnNotes()
+        sut.archiveNote(notes[2].id)
+        expectOwnNotes()
+        sut.permanentlyDeleteArchivedNote(notes[2].id)
+        expectOwnNotes([notes[2].id])
+
+        staleBinding.wrappedValue.body = "- late write"
+        #expect(staleBinding.wrappedValue.id == notes[2].id)
+        expectOwnNotes([notes[2].id])
+
+        repository.loadedNotes = [notes[5], notes[0]]
+        sut.retryLoad()
+        #expect(sut.notes.map(\.id) == [notes[5].id, notes[0].id])
+        expectOwnNotes([notes[1].id, notes[4].id])
+    }
+
     @Test func workerDropsSnapshotOlderThanOneAlreadyStarted() async throws {
         let repository = SpyNoteRepository(loadedNotes: [])
         let worker = NotePersistenceWorker(repository: repository)
@@ -596,6 +710,71 @@ struct NoteStoreTests {
         #expect(Array(savedBody.utf8) == Array("- cafe\u{301}".utf8))
     }
 
+    @Test(arguments: [
+        "caf\u{E9} \u{F1}and\u{FA} \u{FC}ber",
+        "cafe\u{301} n\u{303}andu\u{301}",
+        "caf\u{E9} one\r\ntwo\rthree\n",
+        "\u{1F468}\u{200D}\u{1F469}\u{200D}\u{1F467} \u{1F1EA}\u{1F1F8} \u{1F469}\u{1F3FD}\u{200D}\u{1F4BB}",
+        "caf\u{E9}\0after nul",
+        "\u{65E5}\u{672C}\u{8A9E} \u{1112}\u{1161}\u{11AB} \u{FEFF}\u{200B}\u{2028}"
+    ])
+    func typedTextIsStoredAsNativeTextWithTheSameScalars(text: String) async throws {
+        let noteID = try #require(UUID(uuidString: "00000000-0000-0000-0000-000000000a61"))
+        let repository = SpyNoteRepository(loadedNotes: [Self.sampleNote(id: noteID, title: "Draft")])
+        let sut = NoteStore(repository: repository, reloadWidgetTimelines: {})
+        let binding = try #require(sut.binding(for: noteID))
+
+        binding.wrappedValue.title = try Self.bridgedText(text)
+        binding.wrappedValue.body = try Self.bridgedText("- \(text)")
+        await sut.flushPendingChanges()
+
+        let savedNote = try #require(repository.savedNotes.last?.first)
+        for note in [try #require(sut.note(with: noteID)), try #require(sut.activeNotes.first), savedNote] {
+            #expect(note.title.isContiguousUTF8)
+            #expect(note.body.isContiguousUTF8)
+            #expect(Array(note.title.unicodeScalars) == Array(text.unicodeScalars))
+            #expect(Array(note.body.unicodeScalars) == Array("- \(text)".unicodeScalars))
+        }
+    }
+
+    @Test func quickCaptureTextIsStoredAsNativeText() throws {
+        let sut = NoteStore(repository: SpyNoteRepository(loadedNotes: []), reloadWidgetTimelines: {})
+        let text = "caf\u{E9}\r\ncafe\u{301}"
+
+        sut.addNote(title: try Self.bridgedText(text), body: try Self.bridgedText(text))
+
+        let note = try #require(sut.notes.first)
+        #expect(note.title.isContiguousUTF8)
+        #expect(note.body.isContiguousUTF8)
+        #expect(Array(note.title.unicodeScalars) == Array(text.unicodeScalars))
+        #expect(Array(note.body.unicodeScalars) == Array(text.unicodeScalars))
+    }
+
+    @Test(arguments: [0xD83D, 0xDE00] as [unichar])
+    func unpairedSurrogateDoesNotStopTheSave(surrogate: unichar) async throws {
+        let noteID = try #require(UUID(uuidString: "00000000-0000-0000-0000-000000000a62"))
+        let repository = SwiftDataCheatSheetNoteRepository(
+            container: try SwiftDataCheatSheetNoteRepository.makeInMemoryContainer()
+        )
+        try repository.saveNotes([Self.sampleNote(id: noteID, title: "Draft")])
+        let sut = NoteStore(repository: repository, reloadWidgetTimelines: {})
+        let binding = try #require(sut.binding(for: noteID))
+        let units = Array("caf\u{E9} ".utf16) + [surrogate] + Array(" end".utf16)
+
+        binding.wrappedValue.body = NSString(characters: units, length: units.count) as String
+        await sut.flushPendingChanges()
+
+        #expect(sut.persistenceStatus.isFailure == false)
+        #expect(try repository.loadNotes().map(\.body) == ["caf\u{E9} \u{FFFD} end"])
+    }
+
+    /// Text in the form that a text field or text editor sends.
+    private static func bridgedText(_ text: String) throws -> String {
+        let bridged = NSString(string: text) as String
+        try #require(!bridged.isContiguousUTF8)
+        return bridged
+    }
+
     @Test func pinningTheOnlyPinnedNoteAgainDoesNotSave() async throws {
         let pinnedID = try #require(UUID(uuidString: "00000000-0000-0000-0000-000000000a31"))
         let otherID = try #require(UUID(uuidString: "00000000-0000-0000-0000-000000000a32"))
@@ -632,6 +811,109 @@ struct NoteStoreTests {
         #expect(sut.filteredNotes.map(\.title) == ["Needle Command"])
         #expect(sut.activeNotes.first?.title == "Command 499")
         #expect(sut.activeNotes.count == 500)
+    }
+
+    @Test func everydaySearchDoesNotAskFoundation() {
+        let title = SearchCountingString(counting: "Docker notes")
+        let repository = SpyNoteRepository(loadedNotes: [Self.note(countingSearchesIn: title)])
+        let sut = NoteStore(repository: repository, reloadWidgetTimelines: {})
+
+        sut.searchText = "missing"
+        #expect(sut.filteredNotes.isEmpty)
+        sut.searchText = "NOTES"
+        #expect(sut.filteredNotes.count == 1)
+        #expect(title.searchCount == 0)
+
+        #expect((title as String).localizedCaseInsensitiveContains("NOTES"))
+        #expect(title.searchCount == 1)
+    }
+
+    @Test func repeatedSearchReadsDoNotScanAgain() {
+        let active = SearchCountingString(counting: "Caf\u{E9}")
+        let archived = SearchCountingString(counting: "Trashed caf\u{E9}")
+        let repository = SpyNoteRepository(loadedNotes: [
+            Self.note(countingSearchesIn: active),
+            Self.note(countingSearchesIn: archived, archivedAt: .now)
+        ])
+        let sut = NoteStore(repository: repository, reloadWidgetTimelines: {})
+        // Foundation answers a query with an accent, so each scan is counted.
+        sut.searchText = "caf\u{E9}"
+
+        for _ in 0..<3 {
+            #expect(sut.filteredNotes.count == 1)
+            #expect(sut.filteredArchivedNotes.count == 1)
+        }
+
+        #expect(active.searchCount == 1)
+        #expect(archived.searchCount == 1)
+    }
+
+    @Test func searchResultsFollowEveryNoteAndQueryChange() throws {
+        let firstID = try #require(UUID(uuidString: "00000000-0000-0000-0000-000000000b01"))
+        let secondID = try #require(UUID(uuidString: "00000000-0000-0000-0000-000000000b02"))
+        let repository = SpyNoteRepository(loadedNotes: [
+            CheatSheetNote(id: firstID, title: "First", body: "needle"),
+            CheatSheetNote(id: secondID, title: "Second", body: "hay")
+        ])
+        let sut = NoteStore(repository: repository, reloadWidgetTimelines: {})
+        sut.searchText = "needle"
+        #expect(sut.filteredNotes.map(\.id) == [firstID])
+
+        let second = try #require(sut.binding(for: secondID))
+        second.wrappedValue.body = "hay needle"
+        #expect(sut.filteredNotes.map(\.id) == [firstID, secondID])
+        #expect(sut.filteredNotes.last?.body == "hay needle")
+
+        sut.setPinned(secondID)
+        #expect(sut.filteredNotes.map(\.id) == [secondID, firstID])
+
+        #expect(sut.filteredArchivedNotes.isEmpty)
+        sut.archiveNote(firstID)
+        #expect(sut.filteredNotes.map(\.id) == [secondID])
+        #expect(sut.filteredArchivedNotes.map(\.id) == [firstID])
+
+        sut.permanentlyDeleteArchivedNote(firstID)
+        #expect(sut.filteredArchivedNotes.isEmpty)
+
+        sut.searchText = " NEEDLE\n"
+        #expect(sut.filteredNotes.map(\.id) == [secondID])
+        sut.searchText = "nothing"
+        #expect(sut.filteredNotes.isEmpty)
+        sut.searchText = " \n"
+        #expect(sut.filteredNotes.map(\.id) == [secondID])
+    }
+
+    @Test func searchRunsAgainAfterTheLocaleChanges() {
+        let region = TestLocale(identifier: "en_US")
+        let repository = SpyNoteRepository(loadedNotes: [Self.sampleNote(title: "GIT")])
+        let sut = NoteStore(repository: repository, reloadWidgetTimelines: {}, locale: { region.locale })
+        sut.searchText = "git"
+        #expect(sut.filteredNotes.count == 1)
+
+        region.locale = Locale(identifier: "tr_TR")
+        #expect(sut.filteredNotes.isEmpty)
+    }
+
+    @Test func cachedSearchStillNotifiesObservers() throws {
+        let noteID = try #require(UUID(uuidString: "00000000-0000-0000-0000-000000000b03"))
+        let repository = SpyNoteRepository(loadedNotes: [CheatSheetNote(id: noteID, title: "Needle", body: "")])
+        let sut = NoteStore(repository: repository, reloadWidgetTimelines: {})
+        sut.searchText = "needle"
+        _ = sut.filteredNotes
+
+        func isNotified(by change: () throws -> Void) rethrows -> Bool {
+            let didChange = ObservationFlag()
+            withObservationTracking {
+                _ = sut.filteredNotes
+            } onChange: {
+                didChange.set()
+            }
+            try change()
+            return didChange.value
+        }
+
+        #expect(try isNotified { try #require(sut.binding(for: noteID)).wrappedValue.body = "x" })
+        #expect(isNotified { sut.searchText = "need" })
     }
 
     @Test func failedLoadStartsEmptyAndSuspendsPersistence() {
@@ -697,6 +979,13 @@ struct NoteStoreTests {
             updatedAt: Date(timeIntervalSince1970: 1),
             archivedAt: archivedAt
         )
+    }
+
+    /// Sets the title after `init`, which may copy its text and lose the counter.
+    private static func note(countingSearchesIn title: SearchCountingString, archivedAt: Date? = nil) -> CheatSheetNote {
+        var note = CheatSheetNote(title: "", body: "", archivedAt: archivedAt)
+        note.title = title as String
+        return note
     }
 }
 
@@ -769,6 +1058,45 @@ private final class ObservationFlag: @unchecked Sendable {
 
     func set() {
         lock.withLock { isSet = true }
+    }
+}
+
+/// Counts the Foundation searches that run on a string bridged from it.
+private final class SearchCountingString: NSString, @unchecked Sendable {
+    private var text: NSString = ""
+    private(set) var searchCount = 0
+
+    convenience init(counting text: String) {
+        self.init()
+        self.text = text as NSString
+    }
+
+    override var length: Int { text.length }
+
+    override func character(at index: Int) -> unichar {
+        text.character(at: index)
+    }
+
+    override func copy(with zone: NSZone? = nil) -> Any {
+        self
+    }
+
+    override func range(
+        of searchString: String,
+        options mask: NSString.CompareOptions = [],
+        range searchRange: NSRange,
+        locale: Locale?
+    ) -> NSRange {
+        searchCount += 1
+        return super.range(of: searchString, options: mask, range: searchRange, locale: locale)
+    }
+}
+
+private final class TestLocale {
+    var locale: Locale
+
+    init(identifier: String) {
+        locale = Locale(identifier: identifier)
     }
 }
 
