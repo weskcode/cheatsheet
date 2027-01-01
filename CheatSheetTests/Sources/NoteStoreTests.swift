@@ -727,6 +727,20 @@ struct NoteStoreTests {
         #expect(sut.saveFailureMessage == nil)
     }
 
+    @Test(.timeLimit(.minutes(1)))
+    func quitReportsAFailureWhenAnEditReplacesTheSaveInFlight() async {
+        let repository = GatedFailingRepository()
+        let sut = NoteStore(repository: repository, reloadWidgetTimelines: {})
+        sut.addNote()
+
+        let quit = Task { await sut.flushBeforeQuit() }
+        while repository.saveCount == 0 { await Task.yield() }
+        sut.addNote()
+        repository.gate.signal()
+
+        #expect(await quit.value != nil)
+    }
+
     @Test func retryReopensARealStoreThatFailedToOpen() throws {
         let directory = FileManager.default.temporaryDirectory
             .appending(path: "CheatSheetTests-\(UUID().uuidString)")
@@ -852,5 +866,25 @@ private final class TestClock {
 
     init(now: Date) {
         self.now = now
+    }
+}
+
+/// Holds the first save until the test opens the gate. Every save fails.
+private final class GatedFailingRepository: CheatSheetNoteRepository, @unchecked Sendable {
+    let gate = DispatchSemaphore(value: 0)
+    private let lock = NSLock()
+    private var count = 0
+
+    var saveCount: Int { lock.withLock { count } }
+
+    func loadNotes() throws -> [CheatSheetNote] { [] }
+
+    func saveNotes(_ notes: [CheatSheetNote]) throws {
+        let isFirst = lock.withLock {
+            count += 1
+            return count == 1
+        }
+        if isFirst { gate.wait() }
+        throw CheatSheetStorageError.noteEncodingFailed
     }
 }

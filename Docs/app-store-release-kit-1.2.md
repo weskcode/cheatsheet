@@ -65,7 +65,7 @@ iOS (162/170 characters):
 Pin the note you keep looking up to your Home Screen: git commands, a release checklist, or keyboard shortcuts. Notes stay on your device, and there's no account.
 ```
 
-Mac (127/170 characters). This can change on the live Mac 1.2 version now:
+Mac (127/170 characters). This can change on a live version without a new build:
 
 ```
 Pin the note you keep looking up to your desktop, or open it from the menu bar. Notes stay on your Mac, and there's no account.
@@ -93,7 +93,7 @@ Deleted notes stay in Trash for 30 days, so you can bring back one you removed b
 There's no account. Notes are stored on your device and the app works offline. CheatSheet is open source under the MIT license and is available in English and Spanish.
 ```
 
-Mac 1.2.1 (972/4,000 characters):
+Mac (972/4,000 characters):
 
 ```
 CheatSheet is for the short notes you look up over and over: git commands, a release checklist, Xcode shortcuts, the flags you always forget.
@@ -171,7 +171,7 @@ was run in this session; local policy forbids restoring that runtime.
 | --- | --- |
 | Support URL | `https://cheatsheet.apphq.online/` |
 | Marketing URL | `https://cheatsheet.apphq.online/` (branded landing page) |
-| Privacy Policy URL | `https://cheatsheet.apphq.online/privacy` (corrected policy published) |
+| Privacy Policy URL | `https://cheatsheet.apphq.online/privacy` (needs an update before iOS submission; see below the table) |
 | App Review contact email | `weskcode@duck.com` (Wes chose it on 2026-12-07) |
 
 The URL table describes iOS and app-level privacy fields. Mac support remains
@@ -179,8 +179,9 @@ The URL table describes iOS and app-level privacy fields. Mac support remains
 No Mac field was changed.
 
 The corrected AppHQ privacy policy was published and read back on 2026-11-04.
-It says TelemetryDeck is included but disabled. That stays true for Mac build
-39 only; update the hosted policy after the SDK-free builds ship.
+It says TelemetryDeck is included but disabled. That was true for Mac build
+39 only. Mac 1.2.1 (build 70) has shipped without the SDK, and on 2027-01-01
+the hosted page still said it is included, so the page needs an update.
 The existing name, contact, download URL, and description fields were preserved.
 The separate GitHub Pages policy previously described active analytics signals;
 its deployment remains unverified. App Store Connect uses the corrected AppHQ URL.
@@ -278,15 +279,18 @@ publication and submission each still need Wes's named approval.
   binary identification. Actual widgets, VoiceOver, Mac Quick Capture, physical
   iPad checks, and final-candidate recording and screenshot parity remain pending.
   Mac minimum-window editing and Style opening and dismissal passed separately.
-- **Privacy policies and App Privacy**: the corrected AppHQ policy is published,
+- **Privacy policies and App Privacy**: **update the hosted privacy page before
+  the iOS submission.** On 2027-01-01 it still said the app includes the
+  TelemetryDeck SDK, while the review notes say there is no third-party SDK. The
+  2026-11-04 AppHQ correction is published,
   and a restored web-session check on 2026-11-04 confirmed Data Not Collected
   is published in ASC. The approved owned-manifest correction is applied.
   The Settings link opened Safari in a passing physical SE test at source
   `0a55950`; final-candidate runtime and archive privacy
   aggregation checks remain pending as described in section 10.
-- **Mac App Store screenshots**: the uploaded set contains three images.
-  Six 2880×1800 images exist locally, `mac-01.png` through `mac-06.png`.
-  They replaced the uploaded set with Mac 1.2.1.
+- **Mac App Store screenshots**: done. The six 2880×1800 images,
+  `mac-01.png` through `mac-06.png`, replaced the earlier three-image upload
+  with Mac 1.2.1.
 - **Compatibility and declarations**: the restored web session confirmed
   iOS-on-Mac and iOS-on-Vision-Pro are enabled; neither setting was changed.
   This readback does not prove runtime compatibility. The returned medical-device

@@ -310,6 +310,15 @@ final class NoteStore {
         return message
     }
 
+    /// Flushes for quit and returns the error if the final save failed. An edit
+    /// or another flush can replace a save in flight, so one pass is not enough.
+    func flushBeforeQuit() async -> String? {
+        repeat {
+            await flushPendingChanges()
+        } while persistenceStatus == .saving
+        return saveFailureMessage
+    }
+
     /// Re-reads the durable store after a failed load. On success the in-memory
     /// notes are replaced and persistence resumes.
     func retryLoad() {

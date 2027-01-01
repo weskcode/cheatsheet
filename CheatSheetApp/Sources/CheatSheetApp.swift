@@ -12,8 +12,8 @@ final class CheatSheetAppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         guard let store else { return .terminateNow }
         Task {
-            await store.flushPendingChanges()
-            let shouldQuit = store.saveFailureMessage.map(Self.confirmQuit) ?? true
+            let failure = await store.flushBeforeQuit()
+            let shouldQuit = failure.map(Self.confirmQuit) ?? true
             NSApplication.shared.reply(toApplicationShouldTerminate: shouldQuit)
         }
         return .terminateLater
