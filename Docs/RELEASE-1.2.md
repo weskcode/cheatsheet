@@ -1,10 +1,14 @@
 # CheatSheet 1.2: Release Checklist
 
-Master index for shipping 1.2. The submitted builds are macOS **39** and
-iOS **42**, both from `4bef828`. Xcode Cloud assigns these build numbers
-independently of the repository build setting. iOS 1.2 (build 42) was
-rejected under Guideline 2.1 and needs a new build; Mac 1.2 (build 39) is live.
-The next Mac release is 1.2.1. Both use manual release.
+Master index for shipping 1.2. State on 2026-12-24:
+
+- iOS 1.2 has build 71 attached and is not yet submitted.
+- Mac 1.2.1 (build 70) is live.
+- Mac 1.2.2 (build 71) is approved and waits for a manual release.
+
+Both platforms use manual release. History: the first submitted builds were
+macOS **39** and iOS **42**, both from `4bef828`. iOS build 42 was rejected
+under Guideline 2.1. Mac 1.2 (build 39) shipped first.
 
 ## Documents in this release kit
 
@@ -41,42 +45,25 @@ Recorded results (shared-machine load ~700–900):
 App code changed since `f99d35b`: `e49be08` keeps the iPhone editor header controls on screen. Unit tests (69, macOS and iOS), the iPhone UI suite (11), and a universal Release build were re-run after it on 2026-10-01 against the Xcode 27 beta SDK, which verifies behavior but not submission readiness. Update this table from the
 latest `finalsuite2` run if any step regresses.
 
-## Signing and distribution: Xcode Cloud
+## Signing and distribution: local archives
 
-CheatSheet builds, tests, and archives on Xcode Cloud. It signs on Apple's
-servers using the certificates and profiles tied to your Apple Developer
-account, so this does not depend on any certificate installed in a local
-keychain. `CODE_SIGN_STYLE` is `Automatic` for every target in `project.yml`,
-which Xcode Cloud's managed signing expects.
+The team has no Xcode Cloud hours. Run tests and release archives locally, and
+do not start Xcode Cloud runs.
 
-If a workflow does not exist yet:
-
-1. Open `CheatSheet.xcodeproj` in Xcode (regenerate first if it does not
-   exist: `xcodegen generate`), then **Product → Xcode Cloud → Create
-   Workflow**. Xcode Cloud walks through connecting the repository if this is
-   the first workflow on the project.
-2. Pick the **CheatSheetiOS** target for this release's workflow.
-3. **Environment tab**: select a specific stable Xcode build from the version
-   dropdown. Do not leave it on "Latest Release" or "Latest Beta"; both drift
-   without warning as Apple ships new versions. `.xcode-version` at the
-   repository root records the version this project currently expects
-   (`27.2`) for reference, but the Environment tab setting is what actually
-   governs the build.
-4. **Start Condition**: Branch Changes on `release/1.2` (or `main`, once this
-   merges there) for an archive-and-distribute workflow. A separate,
-   lighter-weight workflow triggered on Pull Request against `develop` and
-   `main` replaces the old GitHub Actions build/test gate; give it a Test
-   action instead of Archive.
-5. **Actions**: Archive, with the **CheatSheetiOS** scheme.
-6. **Post-Actions**: TestFlight Internal Testing.
-7. Save, then **Start Build** to run it for the first time.
-
-Repeat for **CheatSheetApp** (macOS) once Mac App Store screenshots exist;
-until then, a Test-only workflow for that scheme is enough to keep the Mac
-build verified without shipping it.
-
-A build normally reaches TestFlight within fifteen to twenty-five minutes of
-starting.
+1. Check that `CURRENT_PROJECT_VERSION` in `project.yml` exceeds every build
+   already uploaded for either platform.
+2. Create a clean `main` worktree and run `xcodegen generate` in it. Use
+   XcodeGen 2.45.1 or later; an older one ships the archive with no app icon.
+3. Run `Scripts/verify-build-sdk.sh` (without `--warn`),
+   `Scripts/verify-project-config.sh` and `Scripts/verify-localization.sh`.
+   Select a released Xcode, not a beta; `.xcode-version` records 27.2.
+4. Run the tests: the `CheatSheet` (macOS), `CheatSheetiOS` and
+   `CheatSheetiOSUI` schemes.
+5. Archive with `xcodebuild -allowProvisioningUpdates`, which signs with
+   Xcode's signed-in account. Use `CheatSheetiOS` for iOS and `CheatSheet` for
+   macOS.
+6. Upload the archive to App Store Connect. Each upload needs Wes's named
+   approval.
 
 ## After upload: TestFlight
 

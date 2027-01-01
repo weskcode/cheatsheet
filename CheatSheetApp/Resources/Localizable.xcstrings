@@ -1725,6 +1725,42 @@
         }
       }
     },
+    "persistence.quit.anyway" : {
+      "comment" : "Button that quits the Mac app although the latest changes were not saved.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quit Anyway"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salir de todos modos"
+          }
+        }
+      }
+    },
+    "persistence.quit.cancel" : {
+      "comment" : "Button that keeps the Mac app open after a failed save.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar"
+          }
+        }
+      }
+    },
     "persistence.saveFailed.suffix" : {
       "comment" : "Storage banner body when a save failed. %@ is a localized, sentence-ending error description.",
       "extractionState" : "manual",

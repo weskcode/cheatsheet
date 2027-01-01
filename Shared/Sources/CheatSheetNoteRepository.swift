@@ -1,4 +1,8 @@
 import Foundation
+import OSLog
+import Synchronization
+
+private let storageLogger = Logger(subsystem: "com.wesleykeetch.wesleycheatsheet", category: "Persistence")
 
 public protocol CheatSheetNoteRepository: Sendable {
     func loadNotes() throws -> [CheatSheetNote]
@@ -93,15 +97,46 @@ public struct UserDefaultsCheatSheetNoteRepository: CheatSheetNoteRepository, @u
     }
 }
 
-public struct UnavailableCheatSheetNoteRepository: CheatSheetNoteRepository {
-    public init() {}
+/// Stands in for durable storage that failed to open. Each load tries to open it
+/// again. A save never does, so it cannot write over a store nothing has read.
+public final class UnavailableCheatSheetNoteRepository: CheatSheetNoteRepository {
+    public typealias Reopen = @Sendable () throws -> any CheatSheetNoteRepository
+
+    private let reopen: Reopen?
+    private let reopened = Mutex<(any CheatSheetNoteRepository)?>(nil)
+
+    public init(reopen: Reopen? = nil) {
+        self.reopen = reopen
+    }
 
     public func loadNotes() throws -> [CheatSheetNote] {
-        throw CheatSheetStorageError.repositoryUnavailable
+        if let repository = reopened.withLock({ $0 }) {
+            return try repository.loadNotes()
+        }
+
+        guard let reopen else {
+            throw CheatSheetStorageError.repositoryUnavailable
+        }
+
+        let repository: any CheatSheetNoteRepository
+        do {
+            repository = try reopen()
+        } catch {
+            storageLogger.error("Failed to reopen note storage: \(error.localizedDescription, privacy: .private)")
+            throw CheatSheetStorageError.repositoryUnavailable
+        }
+
+        let notes = try repository.loadNotes()
+        reopened.withLock { $0 = repository }
+        return notes
     }
 
     public func saveNotes(_ notes: [CheatSheetNote]) throws {
-        throw CheatSheetStorageError.repositoryUnavailable
+        guard let repository = reopened.withLock({ $0 }) else {
+            throw CheatSheetStorageError.repositoryUnavailable
+        }
+
+        try repository.saveNotes(notes)
     }
 }
 

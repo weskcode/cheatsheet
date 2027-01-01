@@ -42,6 +42,9 @@ struct ContentView: View {
             ))
             #endif
             .tint(CheatSheetPalette.blue.color)
+            .onChange(of: store.noteRevealCount) {
+                isShowingTrash = false
+            }
             .onChange(of: scenePhase) { _, newPhase in
                 guard newPhase != .active else { return }
                 Task {

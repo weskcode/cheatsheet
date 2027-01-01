@@ -1,8 +1,8 @@
 # CheatSheet 1.2: App Store Release Kit
 
 Draft metadata for version **1.2**. iOS 1.2 was rejected under Guideline 2.1
-(Information Needed) with build 42. The replacement candidate removes the
-TelemetryDeck SDK and builds from `main` in Xcode Cloud. The physical-device
+(Information Needed) with build 42. The replacement, build 71, has no
+TelemetryDeck SDK and was archived locally from `main`. The physical-device
 recording remains pending. Character counts below are measured from these
 draft text blocks.
 
@@ -65,7 +65,7 @@ iOS (162/170 characters):
 Pin the note you keep looking up to your Home Screen: git commands, a release checklist, or keyboard shortcuts. Notes stay on your device, and there's no account.
 ```
 
-Mac (127/170 characters). This can change on the live Mac 1.2 version now:
+Mac (127/170 characters). This can change on a live version without a new build:
 
 ```
 Pin the note you keep looking up to your desktop, or open it from the menu bar. Notes stay on your Mac, and there's no account.
@@ -93,7 +93,7 @@ Deleted notes stay in Trash for 30 days, so you can bring back one you removed b
 There's no account. Notes are stored on your device and the app works offline. CheatSheet is open source under the MIT license and is available in English and Spanish.
 ```
 
-Mac 1.2.1 (972/4,000 characters):
+Mac (972/4,000 characters):
 
 ```
 CheatSheet is for the short notes you look up over and over: git commands, a release checklist, Xcode shortcuts, the flags you always forget.
@@ -120,7 +120,7 @@ iOS (98/100 characters):
 cheat,sheet,widget,snippet,git,terminal,shell,code,developer,shortcut,reference,sticky,home,screen
 ```
 
-Mac 1.2.1 (96/100 characters):
+Mac 1.2.2 (96/100 characters):
 
 ```
 cheat,sheet,widget,snippet,git,terminal,code,developer,shortcut,reference,sticky,menubar,desktop
@@ -131,8 +131,18 @@ cheat,sheet,widget,snippet,git,terminal,code,developer,shortcut,reference,sticky
 The first iOS release has no editable What's New field; leave it blank as
 documented in [`physical-device-qa.md`](physical-device-qa.md).
 
-Mac 1.2.1 (304/4,000 characters). Mac 1.2 (build 39) is live, so
-this lists only what changed since that build:
+Mac 1.2.2, as stored in App Store Connect on 2026-12-24:
+
+```
+What's new in 1.2.2:
+- Notes no longer autocorrect or capitalize what you type, so commands stay as you wrote them.
+- Typing in a note is more responsive.
+- Fixed cases where an edit was not saved.
+- The widget setup hint no longer pushes your notes under the toolbar.
+```
+
+Mac 1.2.1 (304/4,000 characters), now live. It lists what changed since
+Mac 1.2 (build 39):
 
 ```
 What's new in 1.2.1:
@@ -161,7 +171,7 @@ was run in this session; local policy forbids restoring that runtime.
 | --- | --- |
 | Support URL | `https://cheatsheet.apphq.online/` |
 | Marketing URL | `https://cheatsheet.apphq.online/` (branded landing page) |
-| Privacy Policy URL | `https://cheatsheet.apphq.online/privacy` (corrected policy published) |
+| Privacy Policy URL | `https://cheatsheet.apphq.online/privacy` (needs an update before iOS submission; see below the table) |
 | App Review contact email | `weskcode@duck.com` (Wes chose it on 2026-12-07) |
 
 The URL table describes iOS and app-level privacy fields. Mac support remains
@@ -169,8 +179,9 @@ The URL table describes iOS and app-level privacy fields. Mac support remains
 No Mac field was changed.
 
 The corrected AppHQ privacy policy was published and read back on 2026-11-04.
-It says TelemetryDeck is included but disabled. That stays true for Mac build
-39 only; update the hosted policy after the SDK-free builds ship.
+It says TelemetryDeck is included but disabled. That was true for Mac build
+39 only. Mac 1.2.1 (build 70) has shipped without the SDK, and on 2027-01-01
+the hosted page still said it is included, so the page needs an update.
 The existing name, contact, download URL, and description fields were preserved.
 The separate GitHub Pages policy previously described active analytics signals;
 its deployment remains unverified. App Store Connect uses the corrected AppHQ URL.
@@ -183,23 +194,24 @@ widget manifests set `NSPrivacyCollectedDataTypes` to an empty array and
 tracking to false. With no third-party manifest left, the iOS archive's
 aggregate privacy report matches Data Not Collected.
 
-Mac 1.2 (build 39) is live and contains the disabled SDK. Its
-own privacy manifest declares Product Interaction and Device ID for Analytics.
-A later Mac build drops it.
+Mac 1.2 (build 39) shipped with the disabled SDK. Its own privacy manifest
+declared Product Interaction and Device ID for Analytics. Mac 1.2.1 (build 70),
+now live, drops it.
 
 ## 11. Screenshots
 
 Available in [`AppStoreScreenshots/final/`](../AppStoreScreenshots/final/README.md):
 6 iPhone (1320×2868), 6 iPad (2064×2752), and 6 Mac (2880×1800) images in
 the Continuous direction, captured on 2026-12-07 and 2026-12-08. iPhone and iPad uploads
-go with the iOS 1.2 resubmission; Mac uploads need the new Mac 1.2.1 version.
+go with the iOS 1.2 resubmission. The Mac set shipped with Mac 1.2.1 and is
+copied to Mac 1.2.2.
 
 ## 12. Review notes draft (2,960/4,000 characters)
 
 This answers Apple's six requests. Replace the three recording placeholders
 with the verified device, OS version, and TestFlight build before staging it.
 Upload the recording as an App Review attachment. Do not submit this block with
-placeholders. Mac 1.2 is live; Mac 1.2.1 gets its own review notes.
+placeholders. Mac versions have their own review notes.
 
 ```
 CheatSheet 1.2 - Additional review information
@@ -248,8 +260,9 @@ use during review. The email is `weskcode@duck.com`.
 ## Release state
 
 Both 1.2 versions use **MANUAL** release. On 2026-12-07, iOS 1.2 was
-**REJECTED** (Guideline 2.1) and Mac 1.2 (build 39) was **READY_FOR_SALE**. The
-next Mac release is 1.2.1. No release setting was changed. Uploads, metadata
+**REJECTED** (Guideline 2.1) and Mac 1.2 (build 39) was **READY_FOR_SALE**. On
+2026-12-24, iOS 1.2 is **PREPARE_FOR_SUBMISSION** with build 71, Mac 1.2.1 is
+**READY_FOR_SALE**, and Mac 1.2.2 is **PENDING_DEVELOPER_RELEASE**. Uploads, metadata
 publication and submission each still need Wes's named approval.
 
 ## Open items: need you or App Store Connect access
@@ -266,15 +279,18 @@ publication and submission each still need Wes's named approval.
   binary identification. Actual widgets, VoiceOver, Mac Quick Capture, physical
   iPad checks, and final-candidate recording and screenshot parity remain pending.
   Mac minimum-window editing and Style opening and dismissal passed separately.
-- **Privacy policies and App Privacy**: the corrected AppHQ policy is published,
+- **Privacy policies and App Privacy**: **update the hosted privacy page before
+  the iOS submission.** On 2027-01-01 it still said the app includes the
+  TelemetryDeck SDK, while the review notes say there is no third-party SDK. The
+  2026-11-04 AppHQ correction is published,
   and a restored web-session check on 2026-11-04 confirmed Data Not Collected
   is published in ASC. The approved owned-manifest correction is applied.
   The Settings link opened Safari in a passing physical SE test at source
   `0a55950`; final-candidate runtime and archive privacy
   aggregation checks remain pending as described in section 10.
-- **Mac App Store screenshots**: the uploaded set contains three images.
-  Six 2880×1800 images exist locally, `mac-01.png` through `mac-06.png`.
-  They replace the uploaded set when Mac 1.2.1 is prepared.
+- **Mac App Store screenshots**: done. The six 2880×1800 images,
+  `mac-01.png` through `mac-06.png`, replaced the earlier three-image upload
+  with Mac 1.2.1.
 - **Compatibility and declarations**: the restored web session confirmed
   iOS-on-Mac and iOS-on-Vision-Pro are enabled; neither setting was changed.
   This readback does not prove runtime compatibility. The returned medical-device
